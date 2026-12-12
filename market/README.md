@@ -10,12 +10,12 @@
 | 在 DSH 命令行运行评测或主动选模 | `dsh-modelops profile` | 新建独立配置，启动时显式指定 `DSH_HOME` |
 | 给自己的 DSH 插件接入会话用量 | 「发现」索引或 `dsh plugin` | 在选定配置提供 `ctx.modelOps` 服务，需要集成方绑定新会话 |
 
-## 从「发现」安装
+## 安装 DSH 插件
 
 1. 运行 `dsh --version` 确认版本。进入目标配置的「插件 → 实验性插件」，打开「自定义插件索引」。
 2. 进入「发现 → 添加索引源」，粘贴下方地址。
 
-```text
+```
 https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json
 ```
 

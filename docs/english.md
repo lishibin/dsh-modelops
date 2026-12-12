@@ -1,12 +1,26 @@
 # DSH ModelOps
 
+[![DSH Market Listed](https://raw.githubusercontent.com/2BingLing/dsh-market/master/assets/readme/badge-listed-en.svg)](https://dsh.market/)
+
 **Unofficial community plugin** · [npm](https://www.npmjs.com/package/dsh-modelops) · [Install the DSH bundle](https://github.com/lishibin/dsh-modelops/tree/main/market#english) · [Community discussion](https://github.com/deepseek-ai/deepseek-harness/discussions/15408) · [中文](../README.md)
 
 A local model selection plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It compares two model routes on matched coding tasks, keeps static baselines and evaluates calibrated routing on held-out task groups. The default workflow is offline. Version 0.2 adds single-task execution through an isolated, opt-in DSH profile.
 
+## Install the DSH plugin
+
+For an offline report, skip to the [CLI demo](#quick-start). To integrate session usage tracking with DSH `0.2.2-rc.5`, run this command in your target Web profile.
+
+```sh
+dsh plugin --profile web add dsh-modelops@0.2.0
+```
+
+Alternatively, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json) in **Discover**, install `dsh-modelops@0.2.0`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png).
+
+The integration owner must bind a fresh session to the Cordis service `ctx.modelOps`. Ordinary chats remain unchanged. There is no new Web panel. Use the standalone CLI and a separate profile for opt-in routing.
+
 ## Quick start
 
-Use Node.js 22.19+ with no API key for the demo.
+This installs the standalone CLI globally and runs a simulated demo on Node.js 22.19+. No API key or DSH installation is required.
 
 ```sh
 npm install --global dsh-modelops@0.2.0
@@ -36,12 +50,6 @@ The tested host is `@deepseek-ai/dsh@0.2.2-rc.5`. This optional profile uses a n
 node src/cli.mjs profile .modelops/home
 DSH_HOME="$PWD/.modelops/home" dsh modelops demo artifacts/host
 ```
-
-## Integrate the passive service
-
-In **Discover**, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json), install `dsh-modelops@0.2.0`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png). Alternatively, run `dsh plugin --profile web add dsh-modelops@0.2.0`.
-
-The integration owner must bind a fresh session to the Cordis service `ctx.modelOps`. Ordinary chats remain unchanged. There is no new Web panel. Use the standalone CLI and a separate profile for reports and opt-in routing.
 
 ## Evaluate a repository
 

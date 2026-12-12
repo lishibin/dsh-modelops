@@ -1,16 +1,30 @@
 # DSH ModelOps
 
+[![DSH Market 已收录](https://raw.githubusercontent.com/2BingLing/dsh-market/master/assets/readme/badge-listed-zh.svg)](https://dsh.market/)
+
 **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 非官方社区插件** · [npm](https://www.npmjs.com/package/dsh-modelops) · [插件索引与安装](https://github.com/lishibin/dsh-modelops/tree/main/market) · [社区讨论](https://github.com/deepseek-ai/deepseek-harness/discussions/15408) · [English](docs/english.md)
 
 同样是修复缺陷，改 12 行代码和跨模块重构值得用同一个模型吗？ModelOps 在同一批代码任务上比较单模型、按任务固定分流和动态阈值，给出验收通过率、每成功任务成本和 P95 延迟。遇到证据不全或单模型已经足够划算时，报告会说明原因。
 
-**v0.2 支持显式启动的 Auto。** 默认在本地评测，普通聊天和手选模型保持原样。只有在独立 DSH 配置中执行 `run`，才会为一项新任务选定模型并发出请求。执行可能产生费用和工具副作用。模型调用和工具权限沿用 DSH。插件不代理凭据，不更改现有 DSH 配置。
+**v0.2 支持显式启动的 Auto。** 默认在本地评测，普通聊天和手选模型保持原样。只有在独立 DSH 配置中执行 `run`，才会为一项新任务选定模型并发出请求。执行可能产生费用和工具副作用。模型调用和工具权限沿用 DSH。插件不代理凭据，离线评测不会改动现有 DSH 配置。
 
 [启用与停用 Auto](docs/auto.md) · [接入真实评测](docs/evidence.md) · [计算口径](docs/method.md) · [验证与贡献](docs/validation.md)
 
-## 安装和快速体验
+## 安装 DSH 插件
 
-需要 Node.js 22.19 或更高版本。以下体验无需 DSH、API 密钥或真实模型。
+只想先看报告？直接跳到[离线体验](#离线体验)。需要接入会话用量的开发者，可在 DSH `0.2.2-rc.5` 中执行以下命令。它会修改目标 Web 配置，建议先在测试配置试用。
+
+```sh
+dsh plugin --profile web add dsh-modelops@0.2.0
+```
+
+也可以在「插件 → 发现」添加[自定义索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)，搜索 `dsh-modelops` 并安装。看到「已安装」后，点击[「立即启用」](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png)。
+
+插件提供 Cordis 服务 `ctx.modelOps`，只采集集成方显式绑定的新会话用量。普通聊天保持原样，Web 端没有新增面板。评测报告与 Auto 需要独立 CLI。详见[安装和移除](https://github.com/lishibin/dsh-modelops/tree/main/market)及[服务接入示例](docs/validation.md)。
+
+## 离线体验
+
+以下命令全局安装独立 CLI 并生成模拟报告，需要 Node.js 22.19 或更高版本。无需 DSH、API 密钥或真实模型。也可以在[空目录内体验](https://github.com/lishibin/dsh-modelops/tree/main/market#用同一份任务复现选模)，避免全局安装。
 
 ```sh
 npm install --global dsh-modelops@0.2.0
@@ -63,18 +77,6 @@ DSH_HOME="$PWD/.modelops/home" dsh modelops report artifacts/inside-dsh
 ```
 
 已有目录会被拒绝。移动项目后可另建独立配置。若用 npm 安装本地压缩包，可将 `node src/cli.mjs` 换成安装生成的 `dsh-modelops` 命令。
-
-### 从插件市场安装采集服务
-
-开发 DSH 集成时，可以在「插件 → 发现」添加[自定义索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)，搜索 `dsh-modelops` 并安装。看到「已安装」后，点击[「立即启用」](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png)。
-
-也可以在目标 Web 配置中运行以下命令。它会修改这个配置，建议先在测试配置试用。
-
-```sh
-dsh plugin --profile web add dsh-modelops@0.2.0
-```
-
-这一步提供 Cordis 服务 `ctx.modelOps`。只有集成方显式绑定的新会话才会采集用量。普通聊天保持原样，Web 端没有新增面板。需要评测报告或 Auto 时，请使用上面的独立 CLI 和专用配置。详见[安装和移除](https://github.com/lishibin/dsh-modelops/tree/main/market)及[服务接入示例](docs/validation.md)。
 
 ## 用自己的数据
 
