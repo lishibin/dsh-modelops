@@ -1,5 +1,7 @@
 # DSH ModelOps
 
+**Unofficial community plugin** · [npm](https://www.npmjs.com/package/dsh-modelops) · [Install the DSH bundle](https://github.com/lishibin/dsh-modelops/tree/main/market#english) · [中文](../README.md)
+
 A local model selection plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It compares two model routes on matched coding tasks, keeps static baselines and evaluates calibrated routing on held-out task groups. The default workflow is offline. Version 0.2 adds single-task execution through an isolated, opt-in DSH profile.
 
 ## Quick start
@@ -10,6 +12,10 @@ Use Node.js 22.19+ with no API key for the demo.
 npm install --global dsh-modelops@0.2.0
 dsh-modelops demo artifacts/demo
 ```
+
+Open the HTML path printed by the command. In this synthetic example, both routing strategies pass 72 of 72 held-out tasks. Fixed routing costs USD 0.070 per accepted task and the threshold policy costs USD 0.055. [A second example](https://github.com/lishibin/dsh-modelops/blob/main/market/retain.png) keeps the cheaper single model. These examples illustrate the decision rules. Production savings depend on your own tasks, prices and independent checks.
+
+![Offline report comparing both single models, fixed routing and the calibrated threshold](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/compare.png)
 
 From the source checkout, compare route choices and try the other report outcomes.
 
@@ -30,6 +36,10 @@ The tested host is `@deepseek-ai/dsh@0.2.2-rc.5`. This optional profile uses a n
 node src/cli.mjs profile .modelops/home
 DSH_HOME="$PWD/.modelops/home" dsh modelops demo artifacts/host
 ```
+
+## Integrate the passive service
+
+The [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json) and `dsh plugin --profile web add dsh-modelops@0.2.0` install a Cordis service into the selected profile. The integration owner must bind a fresh session to `ctx.modelOps`. Ordinary chats remain unchanged. There is no new Web panel. Use the standalone CLI and a separate profile for reports and opt-in routing.
 
 ## Evaluate a repository
 

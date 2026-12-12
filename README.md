@@ -1,10 +1,12 @@
 # DSH ModelOps
 
-给同一批代码任务试跑两个模型，找出值得降档的任务。ModelOps 比较每个成功任务的完整成本、验收通过率与 P95 延迟，同时保留单模型、按任务固定分流和动态阈值三个选项。
+**[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 非官方社区插件** · [npm](https://www.npmjs.com/package/dsh-modelops) · [插件索引与安装](https://github.com/lishibin/dsh-modelops/tree/main/market) · [English](docs/english.md)
+
+同样是修复缺陷，改 12 行代码和跨模块重构值得用同一个模型吗？ModelOps 在同一批代码任务上比较单模型、按任务固定分流和动态阈值，给出验收通过率、每成功任务成本和 P95 延迟。遇到证据不全或单模型已经足够划算时，报告会说明原因。
 
 **v0.2 支持显式启动的 Auto。** 默认在本地评测，普通聊天和手选模型保持原样。只有在独立 DSH 配置中执行 `run`，才会为一项新任务选定模型并发出请求。执行可能产生费用和工具副作用。模型调用和工具权限沿用 DSH。插件不代理凭据，不更改现有 DSH 配置。
 
-[English](docs/english.md) · [启用与停用 Auto](docs/auto.md) · [接入真实评测](docs/evidence.md) · [计算口径](docs/method.md) · [验证与贡献](docs/validation.md)
+[启用与停用 Auto](docs/auto.md) · [接入真实评测](docs/evidence.md) · [计算口径](docs/method.md) · [验证与贡献](docs/validation.md)
 
 ## 安装和快速体验
 
@@ -16,6 +18,10 @@ dsh-modelops demo artifacts/demo
 ```
 
 也可从 [GitHub Release](https://github.com/lishibin/dsh-modelops/releases/tag/v0.2.0) 下载压缩包，运行 `npm install --global ./dsh-modelops-0.2.0.tgz`。下面的源码命令在仓库根目录执行。已安装的用户可以把 `node src/cli.mjs` 换成 `dsh-modelops`。
+
+用浏览器打开命令返回的 `html` 文件。这张截图来自发布版的模拟报告。两种分流方案都通过了 72 个留出任务，固定分流每成功任务花费 0.070 美元，动态方案为 0.055 美元。换一组输入，[轻档单模型就能达到同样的效果](https://github.com/lishibin/dsh-modelops/blob/main/market/retain.png)。这里的模型结果和计费都是模拟值，无法据此推算真实节省金额。
+
+![模型性价比报告示例，比较单模型、固定分流和动态阈值](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/compare.png)
 
 ## 先看一份报告
 
@@ -58,7 +64,15 @@ DSH_HOME="$PWD/.modelops/home" dsh modelops report artifacts/inside-dsh
 
 已有目录会被拒绝。移动项目后可另建独立配置。若用 npm 安装本地压缩包，可将 `node src/cli.mjs` 换成安装生成的 `dsh-modelops` 命令。
 
-另一种用法是在已有 headless 集成中安装被动的 Cordis 服务。它只采集任务所有者显式绑定的新会话。独立 CLI 无需这一步，普通 headless 会话不会自动生成报告。安装及移除方法见[宿主验证说明](docs/validation.md)。
+### 从插件市场安装采集服务
+
+开发 DSH 集成时，可以在「插件 → 发现」添加[自定义索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)，或在希望启用服务的 Web 配置中运行以下命令。它会修改这个配置，建议先在测试配置试用。
+
+```sh
+dsh plugin --profile web add dsh-modelops@0.2.0
+```
+
+这一步提供 Cordis 服务 `ctx.modelOps`。只有集成方显式绑定的新会话才会采集用量。普通聊天保持原样，Web 端没有新增面板。需要评测报告或 Auto 时，请使用上面的独立 CLI 和专用配置。详见[安装和移除](https://github.com/lishibin/dsh-modelops/tree/main/market)及[服务接入示例](docs/validation.md)。
 
 ## 用自己的数据
 
@@ -97,3 +111,5 @@ npm run check
 ```
 
 宿主、打包和兼容性验证均使用隔离目录，不需要 API Key。详见 [测试矩阵](docs/validation.md)。项目采用 [Apache-2.0](LICENSE)。
+
+本项目授权 DSH Plugin（[https://dsh-plugin.org/](https://dsh-plugin.org/)）收录本仓库，并在该站展示插件信息。

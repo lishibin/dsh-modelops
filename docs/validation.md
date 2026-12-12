@@ -4,8 +4,8 @@
 
 | 组件 | 受测范围 |
 | --- | --- |
-| 运行时 | Node.js 24.22.3，Darwin x64。包声明 Node.js 22.19 起，其他系统需单独验证 |
-| DSH | `@deepseek-ai/dsh@0.2.2-rc.5`，headless、独立 modelops 配置、Cordis bundle |
+| 运行时 | Node.js 22.19.0 和 24.22.3 的单元测试，Darwin x64。宿主验证使用 Node.js 24.22.3 |
+| DSH | `@deepseek-ai/dsh@0.2.2-rc.5`，Web、headless、独立 modelops 配置、Cordis bundle |
 | 上游评测 | `dsh-eval@0.5.40` 的 EvalRun 格式。兼容性试验使用独立依赖树和本地测试适配器 |
 | 执行范围 | 离线 CLI、显式绑定的新会话、独立 modelops 配置中由使用者确认的单任务 Auto。默认 headless bundle 仍只被动采集 |
 
@@ -49,6 +49,8 @@ P0 包含并发的两次不同路由、一次手动选择和一次取消。取�
 因此测试把评测器依赖锁在 `scripts/compat` 内。测试启动器保持新宿主默认审批设置，使用未压缩的 session.v4.jsonl，并在试次临时目录中提供旧文件名副本。评测器库未打补丁。该启动器仅允许已知本地夹具，不能充当通用生产包装器。已有兼容上游导出可直接离线导入，不需要安装其旧运行时。
 
 ## 给集成开发者
+
+在仓库根目录运行 `node scripts/market-smoke.mjs`，用已安装的 DSH 解析本地索引并核对安装参数。加 `--published` 会联网检查 [GitHub 原始索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)、图标、npm 元数据和发布时间。加 `--install` 会从 npm 官方源把索引中的版本安装到临时 Web 配置，启动与重启本机服务，核对 HTTP 200 和 `ctx.modelOps.bind`，再移除插件。这两项联网检查用于发布后验证，不要求用户提供模型凭据。
 
 安装已有 headless 配置前，建议先在隔离的测试配置验证。以下命令会更改指定的 profile，仅供主动集成被动服务时使用。
 

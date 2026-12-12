@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "title": "DSH ModelOps",
+  "description": {
+    "en": "A single community-maintained bundle for DeepSeek Harness. The CLI is installed separately.",
+    "zh": "社区维护的单插件索引。命令行工具需单独安装。"
+  },
+  "metadata": {
+    "categories": {
+      "model": {
+        "title": {
+          "en": "Models and evaluation",
+          "zh": "模型与评测"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-modelops",
+      "title": "DSH ModelOps",
+      "description": {
+        "en": "Capture model usage for explicitly bound DSH sessions. Use the CLI to compare cost per accepted task and preview model selection.",
+        "zh": "为显式绑定的 DSH 会话采集模型用量。通过独立 CLI 比较每成功任务成本，预览模型选择。"
+      },
+      "author": "lishibin",
+      "icon": "icon.png",
+      "homepage": "https://github.com/lishibin/dsh-modelops#readme",
+      "repository": {
+        "url": "https://github.com/lishibin/dsh-modelops"
+      },
+      "metadata": {
+        "category": "model",
+        "keywords": [
+          "deepseek-harness",
+          "deepseek",
+          "dsh",
+          "dsh-plugin",
+          "modelops",
+          "llm-routing",
+          "llm-evaluation",
+          "evaluation",
+          "routing"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1797066347,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": "0.2.2-rc.5"
+          }
+        }
+      ]
+    }
+  ]
+}
