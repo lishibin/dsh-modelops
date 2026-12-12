@@ -71,6 +71,13 @@ try {
   assert.equal(version.engines.dsh, requiredHost)
   assert.equal(plugin.icon, new URL('icon.png', indexUrl).href)
   assert.ok(existsSync(join(root, 'market/icon.png')))
+  const screenshots = JSON.parse(readFileSync(join(root, 'screenshots.json'), 'utf8'))
+  assert.ok(Array.isArray(screenshots) && screenshots.length >= 1 && screenshots.length <= 8)
+  assert.equal(new Set(screenshots).size, screenshots.length)
+  for (const file of screenshots) {
+    assert.match(file, /^market\/[a-z0-9-]+\.png$/)
+    assert.equal(readFileSync(join(root, file)).subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+  }
   const expected = { spec: 'dsh-modelops@' + manifest.version, registry: 'https://registry.npmjs.org/' }
   const target = marketInstallTarget(plugin.name, version)
   assert.deepEqual(target, expected)
@@ -84,6 +91,12 @@ try {
     assert.deepEqual(await remote.json(), JSON.parse(local))
     const icon = await read(plugin.icon)
     assert.deepEqual(Buffer.from(await icon.arrayBuffer()), readFileSync(join(root, 'market/icon.png')))
+    const gallery = new URL('../screenshots.json', indexUrl)
+    assert.deepEqual(await (await read(gallery)).json(), screenshots)
+    for (const file of screenshots) {
+      const image = await read(new URL(file, gallery))
+      assert.deepEqual(Buffer.from(await image.arrayBuffer()), readFileSync(join(root, file)))
+    }
     const info = await (await read(new URL(plugin.name, target.registry))).json()
     const published = info.versions[version.version]
     assert.equal(published.engines.dsh, requiredHost)
