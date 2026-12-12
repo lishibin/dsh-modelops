@@ -93,13 +93,16 @@ function account(m, e, route, pricing, issues) {
       attempts < m.steps + log.retries
     )
       issues.add('RETRY_GAP')
-    const subtotal = sumTokens(details.filter((a) => a.type === 'assistant/message').map((a) => a.usage))
+    const subtotal = sumTokens(
+      details.filter((a) => a.type === 'assistant/message').map((a) => a.usage),
+    )
     billed = sumTokens(details.map((a) => a.usage))
     if (base && !same(base, subtotal) && !same(base, billed)) issues.add('COST_CONFLICT')
     source = 'events'
   } else if (retryCount(m) !== 0 || !attempts) issues.add('ATTEMPT_GAP')
   if (e?.costComplete !== true) issues.add('COST_UNATTESTED')
-  if (reported === null || !base || !near(expected, reported)) issues.add('COST_MISSING_OR_INCONSISTENT')
+  if (reported === null || !base || !near(expected, reported))
+    issues.add('COST_MISSING_OR_INCONSISTENT')
   if (!billed || !Object.values(billed).some((n) => n > 0)) issues.add('MISSING_USAGE')
   const cost = costUsd(billed, route.prices)
   if (cost === null) issues.add('PRICE_MISSING')
@@ -129,7 +132,8 @@ function normalize(plan, arm, trial, assignment, proof, inputHash, pricing, impo
   const verifiedRoute =
     sameRoute(route, e?.actual) &&
     e.actual.revision === route.revision &&
-    e.actual.backend === route.backend
+    e.actual.backend === route.backend &&
+    (route.endpointSha256 === undefined || e.actual.endpointSha256 === route.endpointSha256)
   if (!verifiedRoute) gaps.add('BACKEND_UNVERIFIED')
   if (e?.events && e.events.runId !== assignment.runId) gaps.add('EVENT_BINDING')
   if (!inputHash) gaps.add('INPUT_MISSING')
@@ -206,7 +210,9 @@ export function importRun(plan, arm, run, proof) {
   const importedIssues = run.benchmarkSha256 ? [] : ['BENCHMARK_UNVERIFIED']
   if (
     d.kind === 'repository' &&
-    (!count(run.createdAt) || run.createdAt < plan.registeredAt || run.createdAt > Date.now() + 60_000)
+    (!count(run.createdAt) ||
+      run.createdAt < plan.registeredAt ||
+      run.createdAt > Date.now() + 60_000)
   )
     importedIssues.push('UNREGISTERED_BATCH')
   const assignments = new Map(
@@ -225,7 +231,16 @@ export function importRun(plan, arm, run, proof) {
     }
     const prompt = inputs.get(t.caseId)?.prompt
     const inputHash = typeof prompt === 'string' && prompt.length ? hash(prompt) : null
-    const row = normalize(plan, arm, t, assignment, evidence, inputHash, run.pricing, importedIssues)
+    const row = normalize(
+      plan,
+      arm,
+      t,
+      assignment,
+      evidence,
+      inputHash,
+      run.pricing,
+      importedIssues,
+    )
     rows.push(row)
   }
   return { version: 1, manifestId: plan.manifestId, arm, rows, quarantined }

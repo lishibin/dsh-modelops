@@ -17,7 +17,7 @@ import { analyze } from './analyze.mjs'
 import { artifacts } from './report.mjs'
 import { fixture } from './demo.mjs'
 
-function assertDirectory(path) {
+export function assertDirectory(path) {
   check(lstatSync(path).isDirectory(), 'Expected an ordinary directory')
 }
 export function initialize(dir, design) {

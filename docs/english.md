@@ -1,19 +1,26 @@
 # DSH ModelOps
 
-A local, read-only model selection plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). Given matched coding trials from two routes, it checks whether a fixed task map or a calibrated threshold beats the best feasible static model. A missing cost, a failing verifier control or an inconclusive savings interval blocks a positive recommendation. The runtime has no npm dependencies.
+A local model selection plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It compares two model routes on matched coding tasks, keeps static baselines and evaluates calibrated routing on held-out task groups. The default workflow is offline. Version 0.2 adds single-task execution through an isolated, opt-in DSH profile.
 
 ## Quick start
 
-Use Node.js 22.19+ in the source checkout.
+Use Node.js 22.19+ with no API key for the demo.
 
 ```sh
-npm run demo
+npm install --global dsh-modelops@0.2.0
+dsh-modelops demo artifacts/demo
+```
+
+From the source checkout, compare route choices and try the other report outcomes.
+
+```sh
+npm run demo:auto
 node src/cli.mjs demo artifacts/retain --scenario retain
 node src/cli.mjs demo artifacts/missing --scenario insufficient
 node src/cli.mjs demo artifacts/borderline --scenario borderline
 ```
 
-Open the returned HTML path locally. The sample uses the included invoice project for verifier controls. Model outputs, prices and duration are synthetic. Reports and policy drafts remain local. The package never deploys a route.
+Open the returned HTML path locally. The sample uses the included invoice project for verifier controls. Model outputs, prices and duration are synthetic. Reports and policy drafts remain local. Fixture data cannot authorize execution.
 
 ## Use the DSH CLI
 
@@ -41,6 +48,41 @@ node src/cli.mjs report .modelops/study
 
 Run JSON follows `dsh-eval@0.5.40`. The old eval runner expects a different session filename and API version. The isolated compatibility harness uses the original eval library and a test-only launcher. See [integration tests](validation.md) and [receipt fields](evidence.md). Omitting receipts is supported for diagnostics.
 
-The report includes a stable JSON verdict, a Chinese HTML and Markdown review, a read-only policy diff and individual findings. The possible verdicts are `publishable`, `retain` and `insufficient`. Only explicit fresh sessions can be bound to the Cordis service. v0.1 never routes normal chats or writes to an existing DSH profile.
+The report includes a stable JSON verdict, a Chinese HTML and Markdown review, a read-only policy diff and individual findings. The possible verdicts are `publishable`, `retain` and `insufficient`. Ordinary chats and existing DSH profiles remain untouched.
+
+## Opt in to Auto
+
+Before registering a real study, include `endpointSha256` in both route definitions. Use `dsh-modelops endpoint BASE_URL` with the provider's configured root. Collect independently observed matching endpoint fingerprints in each trial's `actual` receipt. Pre-0.2 evidence remains usable for offline reports. Auto requires fresh, complete, verified repository evidence.
+
+From the project root, use private paths outside the workspace. Set `STUDY` to the imported study and use new paths for `PROFILE` and `CONTROL`.
+
+```sh
+PROFILE="$HOME/.dsh-modelops/profiles/project-v02"
+CONTROL="$HOME/.dsh-modelops/project"
+dsh-modelops profile "$PROFILE"
+dsh-modelops access "$STUDY" "$CONTROL"
+DSH_HOME="$PROFILE" dsh modelops catalog "$CONTROL"
+```
+
+The initial access file denies all routes. Verify the endpoint, model revision, prices and data boundary in `$CONTROL/access.json`. Explicitly allow only approved routes in `allowedRoutes`, set `authorized` and `dataAllowed`, and supply tested `context`, `tools` and `modalities`. Set an optional per-task `warningUsd`. Warnings do not enforce a spending cap. Use an explicit reasoning effort for a model with an adapter default. Only registered, locally verifiable providers are eligible.
+
+```sh
+dsh-modelops review "$STUDY" "$CONTROL" --strategy calibrated-pair
+# Inspect the proposal before substituting its full version below.
+dsh-modelops activate "$CONTROL" --confirm VERSION
+DSH_HOME="$PROFILE" dsh modelops preview "$CONTROL" task.json
+```
+
+Use the [task example](../examples/task.json) and a unique run ID. The threshold strategy requires a positive holdout verdict. A verified static strategy may also be selected with `fixed-by-task`, `light` or `strong`. Unknown categories try only the authorized strong baseline. If no eligible route remains, the plugin abstains without submitting a task.
+
+**The following command can incur model charges and execute tools.** Inspect the preview, replace the placeholder with its `confirm` digest and supply the prompt on stdin. The digest covers the structured task and routing decision. Prompt text stays outside the routing decision and the ModelOps ledger. DSH retains its usual session logging.
+
+```sh
+DSH_HOME="$PROFILE" dsh modelops run "$CONTROL" task.json --confirm PREVIEW_HASH < prompt.txt
+```
+
+Inspect `dsh-modelops receipt "$CONTROL" RUN_ID`. A completed turn still needs independent acceptance. Use `proof-run CONTROL RUN_ID empty.json` to obtain a template, `accept CONTROL checked.json` to import a verifier receipt and `ledger CONTROL` to see observed outcomes. Missing costs suppress cost per success. A pending claim requires reconciliation before attempting any independent rerun.
+
+Use `dsh-modelops suspend "$CONTROL"` to block new tasks and subsequent controlled model calls. It cannot undo requests or tool effects. Activating a previous version rechecks the original evidence and current access. See the [full operating guide in Chinese](auto.md) for shadow comparisons, repricing and removal.
 
 [Apache-2.0](../LICENSE)

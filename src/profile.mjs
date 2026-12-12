@@ -26,7 +26,18 @@ export function createProfile(path) {
         JSON.stringify(new URL('./' + file + '.mjs', import.meta.url).href),
     )
     .join('\n')
-  saveNew(join(dir, 'cordis.patch.yml'), '- insert:\n' + patch + '\n')
+  const disabled = [
+    'hmr',
+    'session-title-llm',
+    'tool-subagent',
+    'tool-subagent-fork',
+    'tool-subagent-control',
+    'tool-agent-team',
+    'tool-workflow',
+  ]
+    .map((id) => '- id: ' + id + '\n  disabled: true\n')
+    .join('')
+  saveNew(join(dir, 'cordis.patch.yml'), disabled + '- insert:\n' + patch + '\n')
   return {
     home,
     profile: 'modelops',

@@ -7,7 +7,7 @@
 | 运行时 | Node.js 24.22.3，Darwin x64。包声明 Node.js 22.19 起，其他系统需单独验证 |
 | DSH | `@deepseek-ai/dsh@0.2.2-rc.5`，headless、独立 modelops 配置、Cordis bundle |
 | 上游评测 | `dsh-eval@0.5.40` 的 EvalRun 格式。兼容性试验使用独立依赖树和本地测试适配器 |
-| 执行范围 | 只读 CLI 和显式绑定的新会话。P0 的主动创建任务逻辑留在测试脚本中，不进入 npm 运行包 |
+| 执行范围 | 离线 CLI、显式绑定的新会话、独立 modelops 配置中由使用者确认的单任务 Auto。默认 headless bundle 仍只被动采集 |
 
 ## 在源码目录验证
 
@@ -16,6 +16,8 @@ npm ci --ignore-scripts
 npm run check
 npm test
 npm run smoke:host
+npm run smoke:auto
+npm run smoke:transport
 npm run smoke:bundle
 npm run smoke:pack
 npm ci --prefix scripts/compat --ignore-scripts
@@ -29,12 +31,16 @@ npm run smoke:paired
 | --- | --- |
 | `npm test` | 实验分组与清单、费用与重试、绑定与弃权、文本脱敏、并发导入、统计判定、模板、版本复核、报告重建 |
 | `smoke:host` | 加载真实 DSH headless 组件。测试专用驱动替换默认一次性 runner，创建独占新会话，在 followup 前绑定 runId。核对请求头和记录适配器看到的实际 provider、model、reasoningEffort |
+| `smoke:auto` | 在独立配置跑两档模型、影子对比、撤销授权、重复提交和一次真实工具标记写入。第二个工具任务写入后触发急停，检查后续模型请求数为零 |
+| `smoke:transport` | 在独立 DSH 进程加载内置 DeepSeek 适配器。用进程内模拟的 fetch 核对序列化模型、effort、输入输出与缓存计价、独立验收和端点变更拒绝。测试使用保留的 .invalid 地址和无效示例凭据 |
 | `smoke:bundle` | 在临时 headless 配置安装本地 bundle，执行宿主验证，移除插件并核对配置 |
 | `smoke:pack` | 在临时目录安装 npm 压缩包，通过独立 DSH 指令与本地 CLI 复算同一报告 |
 | `smoke:compat` | 经原始评测库启动一次真实 headless 任务，核对导出、会话用量与费用。正则成功缺少独立代码证据时，保持不可判定 |
 | `smoke:paired` | 预登记两条路线和三类任务，六次真实宿主调用。独立检查已知代码变体，核对报告中的所有费用。每类仅一个需求组，结论必须为证据不足 |
 
 P0 包含并发的两次不同路由、一次手动选择和一次取消。取消后加载持久化会话，插件拒绝把旧会话绑定为新任务。专用驱动以独占创建的本地标记阻止同一任务在本次试验中重复提交。该验证不承诺第三方部署的端到端恰好一次交付，也未验证真实供应商的后端归属。
+
+测试中的仓库证据、验收标签与费用均为隔离夹具，不能作为线上启用依据。`scripts` 不随 npm 运行包分发。升级和卸载步骤见 [Auto 指南](auto.md)。
 
 ## 上游兼容性
 

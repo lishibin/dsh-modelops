@@ -16,6 +16,8 @@ node src/cli.mjs report .modelops/replay
 
 ## 登记实验
 
+若需要[显式 Auto](auto.md)，在 `plan` 前为每条路线增加 `endpointSha256`。其值由 `dsh-modelops endpoint BASE_URL` 生成。每个试次独立采集的 `actual` 也必须携带匹配的端点指纹，缺失或不一致将计为 `BACKEND_UNVERIFIED`。沿用 v0.1 的无指纹清单仍可做离线评测，开启 Auto 需要重新登记并试跑。
+
 `plan DESIGN.json DIR` 将设计、登记时间、清单指纹及所有分配固化在 `DIR/manifest.json`。每个样例有 `repeats` 次重复，序号从 1 开始，每次分别分配给 light 和 strong。一次模型重试只增加原执行的尝试次数。复测使用新的实验目录。已有目录的实验设计不能原地改写。
 
 | 设计字段 | 约束 |

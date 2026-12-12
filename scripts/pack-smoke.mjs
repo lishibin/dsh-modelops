@@ -22,14 +22,31 @@ try {
     })
   const [pack] = JSON.parse(npm(root, 'pack', '--json', '--pack-destination', dir))
   assert(
-    pack.files.every((f) => !/(^|\/)(node_modules|test|scripts|artifacts|\.lab)(\/|$)/.test(f.path)),
+    pack.files.every(
+      (f) => !/(^|\/)(node_modules|test|scripts|artifacts|\.lab)(\/|$)/.test(f.path),
+    ),
   )
-  for (const file of ['package.json', 'cordis.patch.yml', 'src/cli.mjs', 'src/plugin.mjs', 'LICENSE'])
+  for (const file of [
+    'package.json',
+    'cordis.patch.yml',
+    'src/cli.mjs',
+    'src/plugin.mjs',
+    'LICENSE',
+  ])
     assert(
       pack.files.some((f) => f.path === file),
       'File missing from tarball: ' + file,
     )
-  npm(dir, 'install', '--no-save', '--no-audit', '--no-fund', '--prefix', dir, join(dir, pack.filename))
+  npm(
+    dir,
+    'install',
+    '--no-save',
+    '--no-audit',
+    '--no-fund',
+    '--prefix',
+    dir,
+    join(dir, pack.filename),
+  )
   const bin = join(dir, 'node_modules', '.bin', 'dsh-modelops')
   const cli = (...args) =>
     JSON.parse(execFileSync(bin, args, { cwd: dir, env, encoding: 'utf8', timeout: 30000 }))
@@ -42,6 +59,13 @@ try {
   const report = JSON.parse(readFileSync(dshResult.json, 'utf8'))
   assert.equal(report.gate.bestStatic, 'light')
   assert.equal(report.package.activatable, false)
+  const task = join(dir, 'node_modules', 'dsh-modelops', 'examples', 'task.json')
+  const simulation = cli('simulate', 'sample', task)
+  assert.equal(simulation.executable, false)
+  assert.equal(simulation.requested, 'light')
+  assert.equal(simulation.kind, 'fixture')
+  assert.equal(JSON.parse(run('modelops', 'simulate', 'sample', task)).requested, 'light')
+  assert.equal(pack.version, JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version)
   assert(existsSync(viaCli.html))
   assert(!existsSync(join(dir, '.dsh')))
   console.log(

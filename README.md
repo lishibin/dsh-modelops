@@ -2,13 +2,24 @@
 
 给同一批代码任务试跑两个模型，找出值得降档的任务。ModelOps 比较每个成功任务的完整成本、验收通过率与 P95 延迟，同时保留单模型、按任务固定分流和动态阈值三个选项。
 
-**v0.1 是本地只读插件。** 它读取指定的评测数据，输出可审阅的策略草案。普通对话不会自动参与试验。它不代理凭据，不调用商业模型，不更改现有 DSH 配置，也不自动切换模型。
+**v0.2 支持显式启动的 Auto。** 默认在本地评测，普通聊天和手选模型保持原样。只有在独立 DSH 配置中执行 `run`，才会为一项新任务选定模型并发出请求。执行可能产生费用和工具副作用。模型调用和工具权限沿用 DSH。插件不代理凭据，不更改现有 DSH 配置。
 
-[English](docs/english.md) · [接入真实评测](docs/evidence.md) · [计算口径](docs/method.md) · [验证与贡献](docs/validation.md)
+[English](docs/english.md) · [启用与停用 Auto](docs/auto.md) · [接入真实评测](docs/evidence.md) · [计算口径](docs/method.md) · [验证与贡献](docs/validation.md)
+
+## 安装和快速体验
+
+需要 Node.js 22.19 或更高版本。以下体验无需 DSH、API 密钥或真实模型。
+
+```sh
+npm install --global dsh-modelops@0.2.0
+dsh-modelops demo artifacts/demo
+```
+
+也可从 [GitHub Release](https://github.com/lishibin/dsh-modelops/releases/tag/v0.2.0) 下载压缩包，运行 `npm install --global ./dsh-modelops-0.2.0.tgz`。下面的源码命令在仓库根目录执行。已安装的用户可以把 `node src/cli.mjs` 换成 `dsh-modelops`。
 
 ## 先看一份报告
 
-使用 Node.js 22.19 或更高版本。源码目录内无需安装运行依赖。
+源码目录内无需安装运行依赖。
 
 ```sh
 npm run demo
@@ -24,6 +35,16 @@ npm run demo
 | `node src/cli.mjs demo artifacts/borderline --scenario borderline` | 证据不足 | 节省率点估计有吸引力，区间下界仍未达标 |
 
 这些示例在随包的小型发票项目上运行验收器自检，模型结果、费用和时间均为模拟值。示例永远保持 `DRAFT`。同目录重复运行不会重复计费或覆盖改过的报告。
+
+## 对比同一任务的两种选择
+
+```sh
+npm run demo:auto
+```
+
+在[示例任务](examples/task.json)里，改动涉及 1 个文件和 12 行代码。按类别固定分流会把局部修复交给强档。阈值策略读到改动规模较小，选择轻档。按示例用量，两者的预估费用分别为 0.10 和 0.01 美元。这个单项差额不能用来推算仓库节省率。两次模拟都不会调用模型。
+
+真实使用时，先登记两条路线的端点指纹，完成独立验收和留出集评估。然后通过 `review` 复核、`activate` 确认，逐项 `preview` 和 `run`。使用 `suspend` 暂停。详见[操作指南](docs/auto.md)。
 
 ## 作为 DSH 插件运行
 
@@ -41,7 +62,7 @@ DSH_HOME="$PWD/.modelops/home" dsh modelops report artifacts/inside-dsh
 
 ## 用自己的数据
 
-1. 从 [设计模板](examples/design.json) 制作仓库清单，在执行前登记模型、价格、样本、分组、验收器和发布门槛。
+1. 从 [设计模板](examples/design.json) 制作仓库清单，在执行前登记模型、价格、样本、分组、验收器和发布门槛。要用 Auto，请先按[端点登记说明](docs/auto.md)为每条路线补充 `endpointSha256`。
 2. 在受控环境中独立试跑两条路线。支持的逐试次格式来自 [dsh-eval 0.5.40](https://github.com/hccccc01333/dsh-eval)。两条路线需要各自的 `run.json`，并由仓库验收器提供独立证据。
 3. 导入并复算。下面假设输入文件已按[证据协议](docs/evidence.md)准备好。若尚无独立凭据，可省略 `--proof`，报告只给出诊断。
 
@@ -65,7 +86,7 @@ node src/cli.mjs report .modelops/study
 | `audit` | 费用覆盖、未知结果、冲突、清单外记录和缺口 |
 | `package.state` | 草案、已验证或证据已过期。所有输出的 `activatable` 均为 `false` |
 
-命令退出码 0 只表示命令执行成功。是否值得试用请看报告结论。线上 Auto、灰度发布、预算硬限制和跨模型接续留待后续版本。
+报告命令退出码 0 只表示生成成功。`policy.json` 始终是只读评估产物，Auto 单独复核原始账本。预算只做预估和告警。自动灰度、硬预算、会话中途换模和普通聊天接管均未启用。
 
 ## 开发
 

@@ -1,0 +1,15 @@
+{
+  "runId": "invoice-fix-001",
+  "task": "local-fix",
+  "files": 1,
+  "lines": 12,
+  "requirement": {
+    "context": 16384,
+    "tools": ["read", "edit"],
+    "modalities": ["text"]
+  },
+  "estimate": {
+    "inputTokens": 8000,
+    "outputTokens": 1000
+  }
+}

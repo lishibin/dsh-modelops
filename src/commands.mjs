@@ -8,8 +8,23 @@ import { generate, initialize, ingest, openPlan, proofTemplate, demo } from './s
 import { verdicts } from './report.mjs'
 import { DSH_VERSION, EVAL_VERSION } from './plan.mjs'
 import { createProfile } from './profile.mjs'
+import {
+  initializeAccess,
+  loadAccess,
+  activate,
+  review,
+  suspend,
+  status,
+  simulate,
+  compareVersions,
+} from './control.mjs'
+import { readPrompt, runTask, preview, shadow } from './dispatch.mjs'
+import { acceptanceTemplate, importAcceptance, inspectReceipt, ledger } from './ledger.mjs'
+import { limit } from './routing.mjs'
+import { endpointHash } from './host.mjs'
+import manifest from '../package.json' with { type: 'json' }
 
-const help = `DSH ModelOps 0.1.0 · local, read-only evaluation
+const help = `DSH ModelOps ${manifest.version} · local evaluation and opt-in Auto
   dsh-modelops demo DIR [--scenario publishable|retain|insufficient|borderline]
   dsh-modelops profile NEW_DSH_HOME
   dsh-modelops plan DESIGN.json DIR
@@ -17,6 +32,27 @@ const help = `DSH ModelOps 0.1.0 · local, read-only evaluation
   dsh-modelops import DIR light|strong RUN.json [--proof CHECKS.json]
   dsh-modelops report DIR [--current CURRENT_DESIGN.json]
   dsh-modelops trace SESSION.jsonl[.zstd] SOURCE RUN_ID [--prices PRICES.json] [--out SUMMARY.json]
+  dsh-modelops simulate STUDY TASK.json [--strategy STRATEGY]
+  dsh-modelops access STUDY CONTROL [--current DESIGN.json]
+  dsh-modelops endpoint BASE_URL
+  dsh-modelops review STUDY CONTROL [--strategy STRATEGY] [--current DESIGN.json]
+  dsh-modelops activate CONTROL --confirm VERSION
+  dsh-modelops status CONTROL
+  dsh-modelops suspend CONTROL
+  dsh-modelops compare CONTROL VERSION_A VERSION_B
+  dsh-modelops receipt CONTROL RUN_ID
+  dsh-modelops proof-run CONTROL RUN_ID EMPTY.json
+  dsh-modelops accept CONTROL CHECKED.json
+  dsh-modelops ledger CONTROL
+
+Dedicated DSH profile only
+  dsh modelops catalog CONTROL
+  dsh modelops preview CONTROL TASK.json
+  dsh modelops shadow CONTROL TASK.json VERSION
+  dsh modelops run CONTROL TASK.json --confirm PREVIEW_HASH < prompt.txt
+
+Strategies are calibrated-pair (default), fixed-by-task, light or strong.
+Only run enqueues a task. Simulation never authorizes a real call.
 
 Results are local. Only profile creates a new isolated DSH profile. No existing profile is modified.
 Use dsh-eval ${EVAL_VERSION} exports and DSH ${DSH_VERSION} logical v4 logs.
@@ -30,12 +66,30 @@ const spec = {
   import: [3, 'proof'],
   report: [1, 'current'],
   trace: [3, 'prices', 'out'],
+  simulate: [2, 'strategy'],
+  access: [2, 'current'],
+  endpoint: [1],
+  review: [2, 'strategy', 'current'],
+  activate: [1, 'confirm'],
+  status: [1],
+  suspend: [1],
+  receipt: [2],
+  'proof-run': [3],
+  accept: [2],
+  ledger: [1],
+  compare: [3],
+  catalog: [1],
+  preview: [2],
+  shadow: [3],
+  run: [2, 'confirm'],
 }
 function traceText(file) {
   if (!file.endsWith('.zstd')) return readText(file)
   const st = lstatSync(file)
   check(st.isFile() && st.size <= 64 * 1024 * 1024, 'Invalid compressed log')
-  return zstdDecompressSync(readFileSync(file), { maxOutputLength: 64 * 1024 * 1024 }).toString('utf8')
+  return zstdDecompressSync(readFileSync(file), { maxOutputLength: 64 * 1024 * 1024 }).toString(
+    'utf8',
+  )
 }
 function result({ report: r, destination }) {
   return {
@@ -50,10 +104,7 @@ function result({ report: r, destination }) {
     json: resolve(destination, 'report.json'),
   }
 }
-export function main(argv) {
-  const [command, ...args] = argv
-  if (command === '--version') return '0.1.0'
-  if (!command || ['--help', '-h', 'help'].includes(command)) return help
+function parseCommand(command, args) {
   check(Object.hasOwn(spec, command), 'Unknown command. Use --help.')
   const [n, ...options] = spec[command]
   const { values: v, positionals: p } = parseArgs({
@@ -66,8 +117,46 @@ export function main(argv) {
     p.length === n && p.every(Boolean) && Object.values(v).every(Boolean),
     'Wrong arguments. Use --help.',
   )
+  return { p, v }
+}
+export function main(argv) {
+  const [command, ...args] = argv
+  if (command === '--version') return manifest.version
+  if (!command || ['--help', '-h', 'help'].includes(command)) return help
+  const { p, v } = parseCommand(command, args)
   const [dir, arm, input, out] = p
   switch (command) {
+    case 'simulate':
+      return simulate(dir, readJson(arm, limit), v.strategy)
+    case 'access':
+      return initializeAccess(dir, arm, v.current)
+    case 'endpoint':
+      return { endpointSha256: endpointHash(dir) }
+    case 'review':
+      return review(dir, arm, v.strategy, v.current)
+    case 'activate':
+      return activate(dir, v.confirm)
+    case 'status':
+      return status(dir)
+    case 'suspend':
+      return suspend(dir)
+    case 'receipt':
+      return inspectReceipt(dir, arm)
+    case 'proof-run': {
+      saveNew(input, json(acceptanceTemplate(dir, arm)))
+      return { path: resolve(input), message: 'Independent verification required.' }
+    }
+    case 'accept':
+      return importAcceptance(dir, readJson(arm, limit))
+    case 'ledger':
+      return ledger(dir)
+    case 'compare':
+      return compareVersions(dir, arm, input)
+    case 'catalog':
+    case 'preview':
+    case 'shadow':
+    case 'run':
+      throw new Error('Use dsh modelops in the dedicated DSH profile')
     case 'profile':
       return createProfile(dir)
     case 'demo':
@@ -104,17 +193,64 @@ export function main(argv) {
       return result(generate(dir, { current: v.current ? readJson(v.current) : undefined }))
   }
 }
+function failure(error) {
+  const message =
+    error instanceof TypeError && !error.code ? 'Invalid structured input' : error.message
+  process.stderr.write(
+    'dsh-modelops: ' + message.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').slice(0, 320) + '\n',
+  )
+  return 1
+}
 export function execute(args) {
   try {
     const value = main(args)
     process.stdout.write(typeof value === 'string' ? value + '\n' : json(value))
     return 0
   } catch (error) {
-    const message =
-      error instanceof TypeError && !error.code ? 'Invalid structured input' : error.message
-    process.stderr.write(
-      'dsh-modelops: ' + message.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').slice(0, 320) + '\n',
-    )
-    return 1
+    return failure(error)
+  }
+}
+
+export async function executeHost(ctx, argv) {
+  const [command, ...args] = argv
+  if (!['catalog', 'preview', 'shadow', 'run'].includes(command)) return execute(argv)
+  try {
+    const {
+      p: [dir, file, version],
+      v,
+    } = parseCommand(command, args)
+    const { createHost } = await import('./host.mjs')
+    const host = await createHost(ctx)
+    let result
+    if (command === 'catalog') result = host.catalog(loadAccess(dir))
+    else {
+      const task = readJson(file, limit)
+      if (command === 'preview') result = preview(dir, task, host.catalog)
+      if (command === 'shadow') result = shadow(dir, task, host.catalog, version)
+      if (command === 'run') {
+        check(v.confirm, 'Supply --confirm from the preview command')
+        const ctl = new AbortController()
+        const abort = () => ctl.abort()
+        process.once('SIGINT', abort)
+        process.once('SIGTERM', abort)
+        try {
+          result = await runTask(
+            dir,
+            task,
+            v.confirm,
+            await readPrompt(process.stdin),
+            host,
+            ctl.signal,
+          )
+        } finally {
+          process.off('SIGINT', abort)
+          process.off('SIGTERM', abort)
+        }
+      }
+    }
+    process.stdout.write(json(result))
+    return command === 'run' && !result.ok ? 2 : 0
+  } catch (error) {
+    return failure(error)
   }
 }

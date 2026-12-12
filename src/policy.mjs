@@ -54,10 +54,15 @@ const strong = () => 'strong'
 const light = () => 'light'
 const quote = (s) => s.costPerSuccess ?? Infinity
 export function choices(policy) {
-  const fixed = (c) => policy.byTask[c.task] ?? 'strong'
+  const fixed = (c) => (Object.hasOwn(policy.byTask, c.task) ? policy.byTask[c.task] : 'strong')
   const adaptive = (c) => {
     if (!Object.hasOwn(policy.byTask, c.task)) return 'strong'
-    if (policy.threshold === null) return fixed(c)
+    if (
+      policy.threshold === null ||
+      !Number.isSafeInteger(c.files) ||
+      !Number.isSafeInteger(c.lines)
+    )
+      return fixed(c)
     return risk(c) <= policy.threshold ? 'light' : 'strong'
   }
   return { strong, light, fixed, adaptive }
@@ -72,7 +77,8 @@ function passes(s, ref, d) {
     s.pass >= g.minPass &&
     s.pass - ref.pass >= -g.nonInferiority &&
     Object.keys(s.categories).every(
-      (k) => !d.tasks[k]?.critical || s.categories[k].pass - ref.categories[k].pass >= -g.criticalDrop,
+      (k) =>
+        !d.tasks[k]?.critical || s.categories[k].pass - ref.categories[k].pass >= -g.criticalDrop,
     )
   )
 }
@@ -146,13 +152,20 @@ export function gateCandidate(d, intervals, stats) {
   const eligible = controls
     .filter((k) => quality[k] === 'pass' && stats[k].costPerSuccess !== null)
     .sort((a, b) => stats[a].costPerSuccess - stats[b].costPerSuccess)
-  const result = (verdict, reason) => ({ verdict, reason, quality, bestStatic: eligible[0] ?? null })
+  const result = (verdict, reason) => ({
+    verdict,
+    reason,
+    quality,
+    bestStatic: eligible[0] ?? null,
+  })
   if (quality.adaptive === 'fail') return result('retain', 'QUALITY_OR_LATENCY')
-  if (eligible.some((k) => stats[k].costPerSuccess === 0)) return result('retain', 'ZERO_COST_BASELINE')
+  if (eligible.some((k) => stats[k].costPerSuccess === 0))
+    return result('retain', 'ZERO_COST_BASELINE')
   const savings = eligible.map((k) => classify('savings.' + k, minSavings))
   if (savings.includes('fail')) return result('retain', 'STATIC_WINS')
   if (!eligible.length) return result('insufficient', 'NO_STATIC_CONTROL')
-  if (Object.values(quality).includes('uncertain')) return result('insufficient', 'QUALITY_UNCERTAIN')
+  if (Object.values(quality).includes('uncertain'))
+    return result('insufficient', 'QUALITY_UNCERTAIN')
   if (savings.includes('uncertain')) return result('insufficient', 'SAVINGS_UNCERTAIN')
   return result('publishable', 'ALL_GATES_PASS')
 }

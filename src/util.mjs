@@ -47,7 +47,7 @@ export function parse(text) {
     throw new Error('Invalid JSON input')
   }
 }
-export const readJson = (path) => parse(readText(path))
+export const readJson = (path, max) => parse(readText(path, max))
 export const ensureDir = (dir) => mkdirSync(dir, { recursive: true, mode: 0o700 })
 export function saveNew(path, text) {
   ensureDir(dirname(path))

@@ -8,7 +8,7 @@ export const DSH_VERSION = '0.2.2-rc.5'
 export const KEY = (caseId, trial, arm) => [caseId, trial, arm].join(':')
 export const isFraction = (n) => Number.isFinite(n) && n >= 0 && n <= 1
 
-function fields(o, names, scope) {
+export function fields(o, names, scope) {
   check(record(o), 'Expected object: ' + scope)
   const expected = names.split(' ')
   check(
@@ -54,7 +54,13 @@ export function validateDesign(d) {
   fields(d.routes, 'light strong', 'routes')
   for (const arm of arms) {
     const r = d.routes[arm]
-    fields(r, 'provider model reasoningEffort backend revision benchmarkSha256 prices', arm)
+    const target = r?.endpointSha256 === undefined ? '' : ' endpointSha256'
+    fields(
+      r,
+      'provider model reasoningEffort backend revision benchmarkSha256 prices' + target,
+      arm,
+    )
+    if (target) check(digest(r.endpointSha256), 'Invalid endpoint fingerprint')
     check(
       validName(r.provider) &&
         validName(r.model) &&
@@ -95,7 +101,10 @@ export function validateDesign(d) {
       g.minSavings > 0,
     'Invalid gate proportions',
   )
-  check(isFraction(g.confidence) && g.confidence >= 0.8 && g.confidence <= 0.99, 'Invalid confidence')
+  check(
+    isFraction(g.confidence) && g.confidence >= 0.8 && g.confidence <= 0.99,
+    'Invalid confidence',
+  )
   range(g.maxP95Ms, 1, 86_400_000, 'maxP95Ms')
   range(g.minGroups, 2, 10000, 'minGroups')
   range(g.resamples, 200, 20000, 'resamples')
@@ -113,7 +122,10 @@ export function validateDesign(d) {
     check(!ids.has(c.id), 'Duplicate case')
     ids.add(c.id)
     check(['calibration', 'holdout', 'unknown'].includes(c.split), 'Invalid split')
-    check(Object.hasOwn(d.tasks, c.task) === (c.split !== 'unknown'), 'Invalid known/unknown category')
+    check(
+      Object.hasOwn(d.tasks, c.task) === (c.split !== 'unknown'),
+      'Invalid known/unknown category',
+    )
     const stratum = c.task + '/' + c.split
     check(!groups.has(c.group) || groups.get(c.group) === stratum, 'Group leakage or mixed strata')
     groups.set(c.group, stratum)

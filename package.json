@@ -1,12 +1,29 @@
 {
   "name": "dsh-modelops",
-  "version": "0.1.0",
-  "description": "Local, evidence-based model selection for DeepSeek Harness",
+  "version": "0.2.0",
+  "description": "Offline evaluation and opt-in model routing for DeepSeek Harness",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lishibin/dsh-modelops.git"
+  },
+  "homepage": "https://github.com/lishibin/dsh-modelops#readme",
+  "bugs": {
+    "url": "https://github.com/lishibin/dsh-modelops/issues"
+  },
   "license": "Apache-2.0",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "type": "module",
   "keywords": [
     "deepseek-harness",
+    "deepseek",
+    "dsh",
     "dsh-plugin",
+    "modelops",
+    "llm-routing",
+    "llm-evaluation",
     "evaluation",
     "routing"
   ],
@@ -40,11 +57,14 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "smoke:host": "node scripts/host-smoke.mjs",
+    "smoke:auto": "node scripts/auto-smoke.mjs",
+    "smoke:transport": "node scripts/transport-smoke.mjs",
     "smoke:bundle": "node scripts/host-smoke.mjs --bundle",
     "smoke:compat": "node scripts/compat-smoke.mjs",
     "smoke:paired": "node scripts/compat-smoke.mjs --paired",
     "smoke:pack": "node scripts/pack-smoke.mjs",
     "demo": "node src/cli.mjs demo artifacts/demo",
+    "demo:auto": "npm run demo && node src/cli.mjs simulate artifacts/demo examples/task.json && node src/cli.mjs simulate artifacts/demo examples/task.json --strategy fixed-by-task",
     "check": "node scripts/check.mjs"
   }
 }

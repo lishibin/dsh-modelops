@@ -1,4 +1,4 @@
-import { execute } from './commands.mjs'
+import { executeHost } from './commands.mjs'
 
 export const name = 'modelops-app'
 export const inject = ['cmdlineArgs', 'modelOps']
@@ -8,7 +8,7 @@ export function apply(ctx) {
   if (!exit) throw new Error('ModelOps requires the DSH CLI launcher')
   const args = [...ctx.cmdlineArgs.get()]
   void Promise.resolve(ctx.get('loader')?.await()).then(
-    () => exit(execute(args)),
+    async () => exit(await executeHost(ctx, args)),
     () => {
       process.stderr.write('dsh-modelops: Profile did not finish loading\n')
       exit(1)
