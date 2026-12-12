@@ -1,6 +1,6 @@
 # DSH ModelOps
 
-**[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 非官方社区插件** · [npm](https://www.npmjs.com/package/dsh-modelops) · [插件索引与安装](https://github.com/lishibin/dsh-modelops/tree/main/market) · [English](docs/english.md)
+**[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 非官方社区插件** · [npm](https://www.npmjs.com/package/dsh-modelops) · [插件索引与安装](https://github.com/lishibin/dsh-modelops/tree/main/market) · [社区讨论](https://github.com/deepseek-ai/deepseek-harness/discussions/15408) · [English](docs/english.md)
 
 同样是修复缺陷，改 12 行代码和跨模块重构值得用同一个模型吗？ModelOps 在同一批代码任务上比较单模型、按任务固定分流和动态阈值，给出验收通过率、每成功任务成本和 P95 延迟。遇到证据不全或单模型已经足够划算时，报告会说明原因。
 
@@ -112,4 +112,10 @@ npm run check
 
 宿主、打包和兼容性验证均使用隔离目录，不需要 API Key。详见 [测试矩阵](docs/validation.md)。项目采用 [Apache-2.0](LICENSE)。
 
-本项目授权 DSH Plugin（[https://dsh-plugin.org/](https://dsh-plugin.org/)）收录本仓库，并在该站展示插件信息。
+## 社区
+
+欢迎在 [DSH 展示帖](https://github.com/deepseek-ai/deepseek-harness/discussions/15408) 分享你判断任务通过的标准，或在 [Issues](https://github.com/lishibin/dsh-modelops/issues) 提交可复现的问题。请先清除 API 密钥、会话内容和私有仓库信息。
+
+[![Listed on Awesome DeepSeek Harness](https://raw.githubusercontent.com/Dominic789654/awesome-deepseek-harness/main/assets/badge-listed.svg)](https://github.com/Dominic789654/awesome-deepseek-harness)
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。

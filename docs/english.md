@@ -1,6 +1,6 @@
 # DSH ModelOps
 
-**Unofficial community plugin** · [npm](https://www.npmjs.com/package/dsh-modelops) · [Install the DSH bundle](https://github.com/lishibin/dsh-modelops/tree/main/market#english) · [中文](../README.md)
+**Unofficial community plugin** · [npm](https://www.npmjs.com/package/dsh-modelops) · [Install the DSH bundle](https://github.com/lishibin/dsh-modelops/tree/main/market#english) · [Community discussion](https://github.com/deepseek-ai/deepseek-harness/discussions/15408) · [中文](../README.md)
 
 A local model selection plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It compares two model routes on matched coding tasks, keeps static baselines and evaluates calibrated routing on held-out task groups. The default workflow is offline. Version 0.2 adds single-task execution through an isolated, opt-in DSH profile.
 
