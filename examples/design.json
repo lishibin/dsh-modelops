@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "experimentId": "invoice-template",
+  "project": "invoice",
+  "snapshot": "08f84b8d1bae46d7faf492644d98ecd4d8e6f9239cfb9c10ff19c898cbd54dd2",
+  "verifierVersion": "invoice-v1",
+  "pricingVersion": "usd-v1",
+  "featureVersion": "files-lines-v1",
+  "dshVersion": "0.2.2-rc.5",
+  "evalVersion": "0.5.40",
+  "kind": "fixture",
+  "benchmark": "invoice-suite",
+  "seed": 42,
+  "repeats": 1,
+  "expiresAt": "2099-01-01T00:00:00.000Z",
+  "routes": {
+    "light": {
+      "provider": "local-fixture",
+      "model": "light",
+      "reasoningEffort": "low",
+      "backend": "fixture-light",
+      "revision": "r1",
+      "benchmarkSha256": "cdfb2d03c776fadac749500a29811414f275e5797dee53e873ad3a9885abd2ea",
+      "prices": {
+        "inputUsdPerMTokens": 1,
+        "cacheReadUsdPerMTokens": 0.25,
+        "cacheWriteUsdPerMTokens": 1,
+        "outputUsdPerMTokens": 2
+      }
+    },
+    "strong": {
+      "provider": "local-fixture",
+      "model": "strong",
+      "reasoningEffort": "high",
+      "backend": "fixture-strong",
+      "revision": "r1",
+      "benchmarkSha256": "4210f192054d91700ba66f59eb5544a5e741932e8438155efdca8998af47e60f",
+      "prices": {
+        "inputUsdPerMTokens": 10,
+        "cacheReadUsdPerMTokens": 2.5,
+        "cacheWriteUsdPerMTokens": 10,
+        "outputUsdPerMTokens": 20
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "c-unit-0-a",
+      "task": "add-unit-tests",
+      "group": "c-unit-0",
+      "split": "calibration",
+      "files": 1,
+      "lines": 12
+    },
+    {
+      "id": "c-unit-1-a",
+      "task": "add-unit-tests",
+      "group": "c-unit-1",
+      "split": "calibration",
+      "files": 1,
+      "lines": 12
+    },
+    {
+      "id": "c-fix-0-a",
+      "task": "local-fix",
+      "group": "c-fix-0",
+      "split": "calibration",
+      "files": 1,
+      "lines": 12
+    },
+    {
+      "id": "c-fix-1-a",
+      "task": "local-fix",
+      "group": "c-fix-1",
+      "split": "calibration",
+      "files": 1,
+      "lines": 12
+    },
+    {
+      "id": "c-refactor-0-a",
+      "task": "cross-file-refactor",
+      "group": "c-refactor-0",
+      "split": "calibration",
+      "files": 8,
+      "lines": 240
+    },
+    {
+      "id": "c-refactor-1-a",
+      "task": "cross-file-refactor",
+      "group": "c-refactor-1",
+      "split": "calibration",
+      "files": 8,
+      "lines": 240
+    },
+    {
+      "id": "h-unit-0-a",
+      "task": "add-unit-tests",
+      "group": "h-unit-0",
+      "split": "holdout",
+      "files": 1,
+      "lines": 12
+    },
+    {
+      "id": "h-unit-1-a",
+      "task": "add-unit-tests",
+      "group": "h-unit-1",
+      "split": "holdout",
+      "files": 1,
+      "lines": 12
+    },
+    {
+      "id": "h-fix-0-a",
+      "task": "local-fix",
+      "group": "h-fix-0",
+      "split": "holdout",
+      "files": 1,
+      "lines": 12
+    },
+    {
+      "id": "h-fix-1-a",
+      "task": "local-fix",
+      "group": "h-fix-1",
+      "split": "holdout",
+      "files": 1,
+      "lines": 12
+    },
+    {
+      "id": "h-refactor-0-a",
+      "task": "cross-file-refactor",
+      "group": "h-refactor-0",
+      "split": "holdout",
+      "files": 8,
+      "lines": 240
+    },
+    {
+      "id": "h-refactor-1-a",
+      "task": "cross-file-refactor",
+      "group": "h-refactor-1",
+      "split": "holdout",
+      "files": 8,
+      "lines": 240
+    }
+  ],
+  "tasks": {
+    "add-unit-tests": {
+      "weight": 1,
+      "critical": false
+    },
+    "local-fix": {
+      "weight": 1,
+      "critical": false
+    },
+    "cross-file-refactor": {
+      "weight": 1,
+      "critical": true
+    }
+  },
+  "gates": {
+    "minPass": 0.94,
+    "nonInferiority": 0.03,
+    "criticalDrop": 0.01,
+    "minSavings": 0.1,
+    "maxP95Ms": 5000,
+    "minGroups": 2,
+    "confidence": 0.9,
+    "resamples": 1200
+  }
+}

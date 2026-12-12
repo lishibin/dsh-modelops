@@ -1,0 +1,50 @@
+{
+  "name": "dsh-modelops",
+  "version": "0.1.0",
+  "description": "Local, evidence-based model selection for DeepSeek Harness",
+  "license": "Apache-2.0",
+  "type": "module",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "evaluation",
+    "routing"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "0.2.2-rc.5"
+  },
+  "main": "./src/plugin.mjs",
+  "exports": {
+    ".": "./src/plugin.mjs",
+    "./core": "./src/index.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "bin": {
+    "dsh-modelops": "./src/cli.mjs"
+  },
+  "files": [
+    "src",
+    "examples",
+    "docs",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "smoke:host": "node scripts/host-smoke.mjs",
+    "smoke:bundle": "node scripts/host-smoke.mjs --bundle",
+    "smoke:compat": "node scripts/compat-smoke.mjs",
+    "smoke:paired": "node scripts/compat-smoke.mjs --paired",
+    "smoke:pack": "node scripts/pack-smoke.mjs",
+    "demo": "node src/cli.mjs demo artifacts/demo",
+    "check": "node scripts/check.mjs"
+  }
+}

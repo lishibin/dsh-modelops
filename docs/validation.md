@@ -1,0 +1,74 @@
+# 验证与社区贡献
+
+## 兼容范围
+
+| 组件 | 受测范围 |
+| --- | --- |
+| 运行时 | Node.js 24.22.3，Darwin x64。包声明 Node.js 22.19 起，其他系统需单独验证 |
+| DSH | `@deepseek-ai/dsh@0.2.2-rc.5`，headless、独立 modelops 配置、Cordis bundle |
+| 上游评测 | `dsh-eval@0.5.40` 的 EvalRun 格式。兼容性试验使用独立依赖树和本地测试适配器 |
+| 执行范围 | 只读 CLI 和显式绑定的新会话。P0 的主动创建任务逻辑留在测试脚本中，不进入 npm 运行包 |
+
+## 在源码目录验证
+
+```sh
+npm ci --ignore-scripts
+npm run check
+npm test
+npm run smoke:host
+npm run smoke:bundle
+npm run smoke:pack
+npm ci --prefix scripts/compat --ignore-scripts
+npm run smoke:compat
+npm run smoke:paired
+```
+
+前 3 条可以在没有 DSH 的环境运行。宿主测试须将锁定版本的 dsh 放在 PATH 上，或设置 `DSH_BIN` 指向它的 Node 启动文件。bundle 测试还需要 DSH 使用的包管理器。首次安装兼容依赖时需要 npm 仓库连接或缓存，运行时不依赖这些包。测试只启动本地模拟适配器。宿主脚本创建临时 HOME、DSH_HOME 和独立工作区，仅传入运行必需的环境变量。
+
+| 命令 | 验收范围 |
+| --- | --- |
+| `npm test` | 实验分组与清单、费用与重试、绑定与弃权、文本脱敏、并发导入、统计判定、模板、版本复核、报告重建 |
+| `smoke:host` | 加载真实 DSH headless 组件。测试专用驱动替换默认一次性 runner，创建独占新会话，在 followup 前绑定 runId。核对请求头和记录适配器看到的实际 provider、model、reasoningEffort |
+| `smoke:bundle` | 在临时 headless 配置安装本地 bundle，执行宿主验证，移除插件并核对配置 |
+| `smoke:pack` | 在临时目录安装 npm 压缩包，通过独立 DSH 指令与本地 CLI 复算同一报告 |
+| `smoke:compat` | 经原始评测库启动一次真实 headless 任务，核对导出、会话用量与费用。正则成功缺少独立代码证据时，保持不可判定 |
+| `smoke:paired` | 预登记两条路线和三类任务，六次真实宿主调用。独立检查已知代码变体，核对报告中的所有费用。每类仅一个需求组，结论必须为证据不足 |
+
+P0 包含并发的两次不同路由、一次手动选择和一次取消。取消后加载持久化会话，插件拒绝把旧会话绑定为新任务。专用驱动以独占创建的本地标记阻止同一任务在本次试验中重复提交。该验证不承诺第三方部署的端到端恰好一次交付，也未验证真实供应商的后端归属。
+
+## 上游兼容性
+
+[DSH 的 Agent 接口](https://deepseek-harness.github.io/deepseek-harness/en/reference/subsystems/core)在步骤开始时捕获模型选择。插件避免在 agent/request 或 llm/stream 中更换模型。上游 [dsh-eval](https://github.com/hccccc01333/dsh-eval) 的 0.5.40 运行器使用旧会话解码接口，查找 session.jsonl，附带的历史覆盖配置也与本次锁定宿主的默认权限预设不完全匹配。
+
+因此测试把评测器依赖锁在 `scripts/compat` 内。测试启动器保持新宿主默认审批设置，使用未压缩的 session.v4.jsonl，并在试次临时目录中提供旧文件名副本。评测器库未打补丁。该启动器仅允许已知本地夹具，不能充当通用生产包装器。已有兼容上游导出可直接离线导入，不需要安装其旧运行时。
+
+## 给集成开发者
+
+安装已有 headless 配置前，建议先在隔离的测试配置验证。以下命令会更改指定的 profile，仅供主动集成被动服务时使用。
+
+```sh
+DSH_HOME="$PWD/.modelops/bundle-test" dsh headless --dump-config
+DSH_HOME="$PWD/.modelops/bundle-test" dsh plugin --profile headless add "$PWD"
+DSH_HOME="$PWD/.modelops/bundle-test" dsh plugin --profile headless remove dsh-modelops
+```
+
+插件通过 `ctx.provide('modelOps', ...)` 提供服务。宿主任务所有者在创建专属会话后、发送第一条消息前绑定，在任务结束时取得摘要并释放。
+
+```js
+const binding = ctx.modelOps.bind(agent.session, { source, runId, planned })
+try {
+  // The host owner enqueues its own task and waits for completion.
+  await executeOwnedTask()
+  await ctx.sessions.flush(agent.session)
+  const summary = binding.snapshot(prices)
+  return summary
+} finally {
+  binding.release()
+}
+```
+
+该摘要确认的是 DSH 有效路线及用量。实际后端字段须由独立的适配器证据提供。使用独立命令时无需往已有 profile 安装任何插件。
+
+## 贡献检查
+
+新适配器先提供可复现的脱敏样例及反例。新策略必须复用相同清单、质量约束和静态对照，并验证没有读取留出集结果。变更费用归集时增加缺字段、重试、嵌入流重复和重复导入测试。禁止提交真实会话、访问令牌、客户源代码或个人工作目录。发布包前运行打包验证，并逐项检查 `npm pack --dry-run` 的清单。
