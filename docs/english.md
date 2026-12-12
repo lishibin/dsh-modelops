@@ -39,7 +39,9 @@ DSH_HOME="$PWD/.modelops/home" dsh modelops demo artifacts/host
 
 ## Integrate the passive service
 
-The [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json) and `dsh plugin --profile web add dsh-modelops@0.2.0` install a Cordis service into the selected profile. The integration owner must bind a fresh session to `ctx.modelOps`. Ordinary chats remain unchanged. There is no new Web panel. Use the standalone CLI and a separate profile for reports and opt-in routing.
+In **Discover**, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json), install `dsh-modelops@0.2.0`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png). Alternatively, run `dsh plugin --profile web add dsh-modelops@0.2.0`.
+
+The integration owner must bind a fresh session to the Cordis service `ctx.modelOps`. Ordinary chats remain unchanged. There is no new Web panel. Use the standalone CLI and a separate profile for reports and opt-in routing.
 
 ## Evaluate a repository
 

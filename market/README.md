@@ -19,7 +19,10 @@
 https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json
 ```
 
-3. 搜索 **DSH ModelOps**，确认版本为 `0.2.0`，来源是 `registry.npmjs.org`，再安装。索引由本项目独立维护，详情见 [DSH 插件索引说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.zh.md)。
+3. 搜索 `dsh-modelops`，点击「安装」。在[确认窗口](confirm.png)核对作者 `lishibin`、软件包 `dsh-modelops@0.2.0` 和注册表 `https://registry.npmjs.org/`。插件以你的本机权限运行，确认信任来源后再安装。
+4. 看到「已安装」后，点击[「立即启用」](enable.png)，让当前配置加载 `ctx.modelOps` 服务。普通聊天不会自动切换模型。如果想先看评测报告，可直接运行[离线示例](#用同一份任务复现选模)。
+
+本项目独立维护这个索引。管理索引源的方法见 [DSH 插件索引说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.zh.md)。
 
 也可以直接安装到 Web 配置。以下命令会改变该配置的依赖。
 
@@ -74,7 +77,9 @@ DSH_HOME="$PWD/.modelops/demo-home" dsh modelops simulate study node_modules/dsh
 
 ## English
 
-This unofficial index lists one bundle, `dsh-modelops@0.2.0`, for **DSH 0.2.2-rc.5**. Enable the experimental custom plugin index in the target profile, open **Discover**, and add the [raw index URL](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json). Confirm the pinned version and npm registry before installing.
+This unofficial index lists one bundle, `dsh-modelops@0.2.0`, for **DSH 0.2.2-rc.5**. Enable the experimental custom plugin index in the target profile, open **Discover**, and add the [raw index URL](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json).
+
+Search for `dsh-modelops` and select **Install**. Check [the author, pinned version and npm registry](confirm.png) before confirming. Plugins run with your local permissions. When the download finishes, [enable the bundle](enable.png) to load the service into the current profile.
 
 Alternatively, use `dsh plugin --profile web add dsh-modelops@0.2.0`. This provides a passive Cordis service, `ctx.modelOps`, to integrations that explicitly bind a fresh session. It leaves ordinary chats alone and adds no Web panel. To uninstall, stop dependent integrations and run `dsh plugin --profile web remove dsh-modelops`. Remove the index separately in the source manager.
 

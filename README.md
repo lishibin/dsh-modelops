@@ -66,7 +66,9 @@ DSH_HOME="$PWD/.modelops/home" dsh modelops report artifacts/inside-dsh
 
 ### 从插件市场安装采集服务
 
-开发 DSH 集成时，可以在「插件 → 发现」添加[自定义索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)，或在希望启用服务的 Web 配置中运行以下命令。它会修改这个配置，建议先在测试配置试用。
+开发 DSH 集成时，可以在「插件 → 发现」添加[自定义索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)，搜索 `dsh-modelops` 并安装。看到「已安装」后，点击[「立即启用」](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png)。
+
+也可以在目标 Web 配置中运行以下命令。它会修改这个配置，建议先在测试配置试用。
 
 ```sh
 dsh plugin --profile web add dsh-modelops@0.2.0
