@@ -12,6 +12,12 @@
 
 ## 安装 DSH 插件
 
+以下入口任选一个。要固定使用 0.2.0，请选择项目索引或下方带版本号的命令。
+
+已安装 [DSH Plugin Hub](https://dsh-plugin.org/zh/plugins/lishibin/dsh-modelops) 的用户可以直接进入「设置 → 插件市场」，搜索 `ModelOps`。在 [2.4.4 版的搜索结果](hub-zh.png)中，条目名称为 `Dsh Modelops`，作者为 `@lishibin`。点「安装」，核对来源为 [lishibin/dsh-modelops](https://github.com/lishibin/dsh-modelops)，再点「直接安装」。Hub 显示的安装命令未指定版本。需要移除插件时，先停止依赖该服务的集成，再点击同一条目上的「卸载」。
+
+**使用本项目索引**时，按以下步骤操作。
+
 1. 运行 `dsh --version` 确认版本。进入目标配置的「插件 → 实验性插件」，打开「自定义插件索引」。
 2. 进入「发现 → 添加索引源」，粘贴下方地址。
 
@@ -77,7 +83,11 @@ DSH_HOME="$PWD/.modelops/demo-home" dsh modelops simulate study node_modules/dsh
 
 ## English
 
-This unofficial index lists one bundle, `dsh-modelops@0.2.0`, for **DSH 0.2.2-rc.5**. Enable the experimental custom plugin index in the target profile, open **Discover**, and add the [raw index URL](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json).
+This unofficial index lists one bundle, `dsh-modelops@0.2.0`, for **DSH 0.2.2-rc.5**. Choose one installation method.
+
+If you already use [DSH Plugin Hub](https://dsh-plugin.org/plugins/lishibin/dsh-modelops), open **Settings → Plugin Hub** and search for `ModelOps`. The [result in Hub 2.4.4](hub-en.png) is called `Dsh Modelops` and lists `@lishibin` as the author. Select **Install** and verify the source repository is [lishibin/dsh-modelops](https://github.com/lishibin/dsh-modelops) before confirming. Hub uses an unpinned npm command. For exactly 0.2.0, use the project index or the versioned command below. To remove the plugin, stop dependent integrations and select **Uninstall** on the same card.
+
+To use the project index, enable the experimental custom plugin index in the target profile, open **Discover**, and add the [raw index URL](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json).
 
 Search for `dsh-modelops` and select **Install**. Check [the author, pinned version and npm registry](confirm.png) before confirming. Plugins run with your local permissions. When the download finishes, [enable the bundle](enable.png) to load the service into the current profile.
 

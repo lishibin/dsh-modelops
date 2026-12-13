@@ -18,7 +18,10 @@
 dsh plugin --profile web add dsh-modelops@0.2.0
 ```
 
-也可以在「插件 → 发现」添加[自定义索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)，搜索 `dsh-modelops` 并安装。看到「已安装」后，点击[「立即启用」](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png)。
+也可以用图形界面安装，任选一个入口即可。
+
+- **已安装 [DSH Plugin Hub](https://dsh-plugin.org/zh/plugins/lishibin/dsh-modelops)**　进入「设置 → 插件市场」，搜索 `ModelOps`，核对作者 `@lishibin` 后点击「安装」。[查看搜索结果](https://github.com/lishibin/dsh-modelops/blob/main/market/hub-zh.png)
+- **自定义索引**　在「插件 → 发现」添加[项目索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)，搜索 `dsh-modelops` 并安装。看到「已安装」后，点击[「立即启用」](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png)。
 
 插件提供 Cordis 服务 `ctx.modelOps`，只采集集成方显式绑定的新会话用量。普通聊天保持原样，Web 端没有新增面板。评测报告与 Auto 需要独立 CLI。详见[安装和移除](https://github.com/lishibin/dsh-modelops/tree/main/market)及[服务接入示例](docs/validation.md)。
 

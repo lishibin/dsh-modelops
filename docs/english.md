@@ -14,7 +14,10 @@ For an offline report, skip to the [CLI demo](#quick-start). To integrate sessio
 dsh plugin --profile web add dsh-modelops@0.2.0
 ```
 
-Alternatively, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json) in **Discover**, install `dsh-modelops@0.2.0`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png).
+You can also install the bundle through either of these interfaces.
+
+- With [DSH Plugin Hub](https://dsh-plugin.org/plugins/lishibin/dsh-modelops) installed, open **Settings → Plugin Hub**, search for `ModelOps`, check that [the result](https://github.com/lishibin/dsh-modelops/blob/main/market/hub-en.png) lists `@lishibin`, then select **Install**.
+- In **Plugins → Discover**, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json), install `dsh-modelops@0.2.0`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png).
 
 The integration owner must bind a fresh session to the Cordis service `ctx.modelOps`. Ordinary chats remain unchanged. There is no new Web panel. Use the standalone CLI and a separate profile for opt-in routing.
 
