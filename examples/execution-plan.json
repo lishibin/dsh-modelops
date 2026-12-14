@@ -1,0 +1,157 @@
+{
+  "version": 2,
+  "featureVersion": "execution-v1",
+  "experimentId": "example-boundaries",
+  "project": "invoice",
+  "snapshot": "08f84b8d1bae46d7faf492644d98ecd4d8e6f9239cfb9c10ff19c898cbd54dd2",
+  "verifierVersion": "invoice-v1",
+  "pricingVersion": "usd-v1",
+  "dshVersion": "0.2.2-rc.5",
+  "evalVersion": "0.5.40",
+  "kind": "fixture",
+  "benchmark": "invoice-suite",
+  "repeats": 1,
+  "seed": 42,
+  "expiresAt": "2099-01-01T00:00:00.000Z",
+  "execution": {
+    "configurationSha256": "f49ee9aba63fda2990e40b1632ce18c79873cff816262226ec60d120d25e97a0",
+    "splitSha256": "f96070c84e426f938836bf52140388c16ee307b3a4c6037697a01698160b8523",
+    "verifierSha256": "5091b3e1778721dd046b4871885ac8b96b2f0d8452e0b156d4bf21136410a522",
+    "followUpMs": 60000
+  },
+  "incumbent": null,
+  "routes": {
+    "strong": {
+      "provider": "local-fixture",
+      "model": "strong",
+      "reasoningEffort": "high",
+      "backend": "fixture-strong",
+      "revision": "r1",
+      "benchmarkSha256": "c48126b863dd21056a41b3ef5888298a3586eaa9412744b508a58796ec22b1b7",
+      "endpointSha256": "150d6f537b8e04157e25370a85da092339ccf67e0fb4f29ec5e00e66ed0befd6",
+      "prices": {
+        "inputUsdPerMTokens": 10,
+        "cacheReadUsdPerMTokens": 2.5,
+        "cacheWriteUsdPerMTokens": 10,
+        "outputUsdPerMTokens": 20
+      }
+    },
+    "light": {
+      "provider": "local-fixture",
+      "model": "light",
+      "reasoningEffort": "low",
+      "backend": "fixture-light",
+      "revision": "r1",
+      "benchmarkSha256": "28aa8996128e3a1bdfa7ec6ffd5622dbd363299353274f4f71f802f1108feda7",
+      "endpointSha256": "b669d717ce66dc210ffed6fd8fed446d092aac56eeb62599077cb0a42b651207",
+      "prices": {
+        "inputUsdPerMTokens": 1,
+        "cacheReadUsdPerMTokens": 0.25,
+        "cacheWriteUsdPerMTokens": 1,
+        "outputUsdPerMTokens": 2
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "c-add-unit-tests-0-small",
+      "task": "add-unit-tests",
+      "group": "c-add-unit-tests-0",
+      "split": "calibration",
+      "files": 2,
+      "lines": 15,
+      "inputSha256": "c2401af3259c9cf80415eb94c6e1becc1a20869093beb2773e4326ac31af3528",
+      "parts": 1,
+      "coupled": false,
+      "independentChecks": true,
+      "readOnlyWorkers": true,
+      "delegationAllowed": true
+    },
+    {
+      "id": "c-add-unit-tests-0-large",
+      "task": "add-unit-tests",
+      "group": "c-add-unit-tests-0",
+      "split": "calibration",
+      "files": 10,
+      "lines": 320,
+      "inputSha256": "4ed7997859a34bfb26e70fc13b5eb610cae3bbfa6422079eda2cc19f5f5ce52e",
+      "parts": 2,
+      "coupled": false,
+      "independentChecks": true,
+      "readOnlyWorkers": true,
+      "delegationAllowed": true
+    },
+    {
+      "id": "c-add-unit-tests-0-coupled",
+      "task": "add-unit-tests",
+      "group": "c-add-unit-tests-0",
+      "split": "calibration",
+      "files": 10,
+      "lines": 320,
+      "inputSha256": "88bf99796fcfd6005a30e9ba03ebf9cc50690f4556c36a23a58fbcc78194f418",
+      "parts": 2,
+      "coupled": true,
+      "independentChecks": true,
+      "readOnlyWorkers": true,
+      "delegationAllowed": true
+    },
+    {
+      "id": "h-add-unit-tests-0-small",
+      "task": "add-unit-tests",
+      "group": "h-add-unit-tests-0",
+      "split": "holdout",
+      "files": 2,
+      "lines": 15,
+      "inputSha256": "2c24ad07229c2b099bd309a8d194ef4739d4f3922a79a7ef4a6bb05c16645487",
+      "parts": 2,
+      "coupled": false,
+      "independentChecks": true,
+      "readOnlyWorkers": null,
+      "delegationAllowed": true
+    },
+    {
+      "id": "h-add-unit-tests-0-large",
+      "task": "add-unit-tests",
+      "group": "h-add-unit-tests-0",
+      "split": "holdout",
+      "files": 10,
+      "lines": 320,
+      "inputSha256": "1db416dcd1b008999c216b2fc4956dd5a27406d0cfb3b3603fc9e7e93e4fef98",
+      "parts": 2,
+      "coupled": false,
+      "independentChecks": true,
+      "readOnlyWorkers": true,
+      "delegationAllowed": true
+    },
+    {
+      "id": "h-add-unit-tests-0-coupled",
+      "task": "add-unit-tests",
+      "group": "h-add-unit-tests-0",
+      "split": "holdout",
+      "files": 10,
+      "lines": 320,
+      "inputSha256": "018f5a00ae394dbf7a8c76f6b1bbd0eb17ccb4acdd83f8dfe3d63dd8e5be8712",
+      "parts": 2,
+      "coupled": true,
+      "independentChecks": true,
+      "readOnlyWorkers": true,
+      "delegationAllowed": true
+    }
+  ],
+  "tasks": {
+    "add-unit-tests": {
+      "weight": 1,
+      "critical": true
+    }
+  },
+  "gates": {
+    "minPass": 0.94,
+    "nonInferiority": 0.03,
+    "criticalDrop": 0.01,
+    "minSavings": 0.1,
+    "maxP95Ms": 5000,
+    "minGroups": 6,
+    "confidence": 0.9,
+    "resamples": 1600
+  }
+}

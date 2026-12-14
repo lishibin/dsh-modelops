@@ -65,10 +65,8 @@ export function summarize(pairs, decide, tasks) {
       if (row.wallMs !== null) times.push({ ms: row.wallMs, weight: weight / values.length })
       if (!row.attempts) missingAttempts = true
       calls += row.attempts
-      if (arm === 'strong') {
-        strongSelections++
-        heavy += row.attempts
-      }
+      if (arm === 'strong') strongSelections++
+      heavy += row.strongAttempts ?? (arm === 'strong' ? row.attempts : 0)
     }
     const n = values.length
     categories[task] = {

@@ -67,7 +67,7 @@ export function choices(policy) {
   }
   return { strong, light, fixed, adaptive }
 }
-function passes(s, ref, d) {
+export function passes(s, ref, d) {
   const g = d.gates
   return (
     s.n > 0 &&
@@ -148,7 +148,7 @@ export function gateCandidate(d, intervals, stats) {
         ? 'uncertain'
         : 'pass'
   }
-  const controls = ['strong', 'light', 'fixed']
+  const controls = Object.keys(stats).filter((name) => name !== 'adaptive')
   const eligible = controls
     .filter((k) => quality[k] === 'pass' && stats[k].costPerSuccess !== null)
     .sort((a, b) => stats[a].costPerSuccess - stats[b].costPerSuccess)

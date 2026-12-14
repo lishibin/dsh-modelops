@@ -22,6 +22,15 @@ import { readPrompt, runTask, preview, shadow } from './dispatch.mjs'
 import { acceptanceTemplate, importAcceptance, inspectReceipt, ledger } from './ledger.mjs'
 import { limit } from './routing.mjs'
 import { endpointHash } from './host.mjs'
+import { planProofTemplate, runTemplate } from './plans/templates.mjs'
+import {
+  checkExecution,
+  demoExecution,
+  generateExecution,
+  ingestExecution,
+  initializeExecution,
+  openExecution,
+} from './plans/store.mjs'
 import manifest from '../package.json' with { type: 'json' }
 
 const help = `DSH ModelOps ${manifest.version} · local evaluation and opt-in Auto
@@ -44,6 +53,15 @@ const help = `DSH ModelOps ${manifest.version} · local evaluation and opt-in Au
   dsh-modelops proof-run CONTROL RUN_ID EMPTY.json
   dsh-modelops accept CONTROL CHECKED.json
   dsh-modelops ledger CONTROL
+
+Offline execution plans (v2, never activates Auto)
+  dsh-modelops plans demo DIR [--scenario publishable|retain|insufficient]
+  dsh-modelops plans init DESIGN.json DIR
+  dsh-modelops plans template DIR OUTPUT.json [--offset N] [--limit N]
+  dsh-modelops plans proof DIR RUN.json OUTPUT.json
+  dsh-modelops plans check DIR RUN.json --proof CHECKED.json
+  dsh-modelops plans import DIR RUN.json --proof CHECKED.json
+  dsh-modelops plans report DIR
 
 Dedicated DSH profile only
   dsh modelops catalog CONTROL
@@ -104,9 +122,9 @@ function result({ report: r, destination }) {
     json: resolve(destination, 'report.json'),
   }
 }
-function parseCommand(command, args) {
-  check(Object.hasOwn(spec, command), 'Unknown command. Use --help.')
-  const [n, ...options] = spec[command]
+function parseCommand(command, args, commands = spec) {
+  check(Object.hasOwn(commands, command), 'Unknown command. Use --help.')
+  const [n, ...options] = commands[command]
   const { values: v, positionals: p } = parseArgs({
     args,
     allowPositionals: true,
@@ -119,9 +137,74 @@ function parseCommand(command, args) {
   )
   return { p, v }
 }
+function planCommand([command, ...args]) {
+  if (!command || ['help', '--help', '-h'].includes(command)) return help
+  const {
+    p: [dir, input, out],
+    v,
+  } = parseCommand(command, args, {
+    demo: [1, 'scenario'],
+    init: [2],
+    template: [2, 'offset', 'limit'],
+    proof: [3],
+    check: [2, 'proof'],
+    import: [2, 'proof'],
+    report: [1],
+  })
+  if (command === 'init') {
+    const m = initializeExecution(input, readJson(dir))
+    return {
+      manifestId: m.manifestId,
+      allocations: m.allocations.length,
+      directory: resolve(input),
+    }
+  }
+  if (command === 'template' || command === 'proof') {
+    const plan = openExecution(dir)
+    for (const n of Object.values(v)) check(/^\d+$/.test(n), 'Expected a decimal offset or limit')
+    const value =
+      command === 'template'
+        ? runTemplate(plan, {
+            offset: Number(v.offset ?? 0),
+            limit: v.limit === undefined ? undefined : Number(v.limit),
+          })
+        : planProofTemplate(plan, readJson(input))
+    const body = json(value)
+    check(
+      Buffer.byteLength(body) <= 64 * 1024 * 1024,
+      'Template exceeds 64 MiB. Split trials with plans template --offset and --limit.',
+    )
+    saveNew(out ?? input, body)
+    return {
+      path: resolve(out ?? input),
+      trials: value.trials.length,
+      message: 'Template only. Collect independent evidence before importing.',
+    }
+  }
+  if (command === 'import' || command === 'check') {
+    check(v.proof, 'Execution imports require --proof CHECKED.json')
+    const ingest = command === 'check' ? checkExecution : ingestExecution
+    return ingest(dir, readJson(input), readJson(v.proof))
+  }
+  const { report: r, destination } =
+    command === 'demo' ? demoExecution(dir, v.scenario) : generateExecution(dir)
+  return {
+    verdict: r.gate.verdict,
+    reason: r.gate.reason,
+    kind: r.kind,
+    complete: r.audit.complete,
+    allocated: r.audit.allocated,
+    activatable: false,
+    configurationChanged: false,
+    html: resolve(destination, 'report.html'),
+    json: resolve(destination, 'report.json'),
+  }
+}
+
 export function main(argv) {
   const [command, ...args] = argv
   if (command === '--version') return manifest.version
+  if (command === 'plans') return planCommand(args)
   if (!command || ['--help', '-h', 'help'].includes(command)) return help
   const { p, v } = parseCommand(command, args)
   const [dir, arm, input, out] = p

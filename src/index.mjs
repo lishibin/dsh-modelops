@@ -17,6 +17,26 @@ export {
 } from './control.mjs'
 export { preview, shadow } from './dispatch.mjs'
 export {
+  executionPlan,
+  verifyExecutionPlan,
+  validatePlanDesign,
+  eligible,
+  exclusion,
+  roles,
+  roundId,
+  slotId,
+} from './plans/design.mjs'
+export { planProofTemplate, runTemplate } from './plans/templates.mjs'
+export { importExecutionBatch, reconcileExecution } from './plans/evidence.mjs'
+export { analyzePlans } from './plans/analysis.mjs'
+export {
+  initializeExecution,
+  openExecution,
+  checkExecution,
+  ingestExecution,
+  generateExecution,
+} from './plans/store.mjs'
+export {
   acceptanceTemplate,
   importAcceptance,
   inspectReceipt as receipt,

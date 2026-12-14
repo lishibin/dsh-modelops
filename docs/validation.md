@@ -16,6 +16,7 @@ npm ci --ignore-scripts
 npm run check
 npm test
 npm run smoke:host
+npm run smoke:plans
 npm run smoke:auto
 npm run smoke:transport
 npm run smoke:bundle
@@ -31,6 +32,7 @@ npm run smoke:paired
 | --- | --- |
 | `npm test` | 实验分组与清单、费用与重试、绑定与弃权、文本脱敏、并发导入、统计判定、模板、版本复核、报告重建 |
 | `smoke:host` | 加载真实 DSH headless 组件。测试专用驱动替换默认一次性 runner，创建独占新会话，在 followup 前绑定 runId。核对请求头和记录适配器看到的实际 provider、model、reasoningEffort |
+| `smoke:plans` | 在真实 DSH 中用本地适配器验证四组执行方案。核对根会话、两名执行者和晚到回传，共 13 次模拟调用。只跑一组需求，不能给出节省结论 |
 | `smoke:auto` | 在独立配置跑两档模型、影子对比、撤销授权、重复提交和一次真实工具标记写入。第二个工具任务写入后触发急停，检查后续模型请求数为零 |
 | `smoke:transport` | 在独立 DSH 进程加载内置 DeepSeek 适配器。用进程内模拟的 fetch 核对序列化模型、effort、输入输出与缓存计价、独立验收和端点变更拒绝。测试使用保留的 .invalid 地址和无效示例凭据 |
 | `smoke:bundle` | 在临时 headless 配置安装本地 bundle，执行宿主验证，移除插件并核对配置 |
@@ -50,7 +52,9 @@ P0 包含并发的两次不同路由、一次手动选择和一次取消。取�
 
 ## 给集成开发者
 
-在仓库根目录运行 `node scripts/market-smoke.mjs`，用已安装的 DSH 解析本地索引并核对安装参数。加 `--published` 会联网检查 [GitHub 原始索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)、图标、npm 元数据和发布时间。加 `--install` 会从 npm 官方源把索引中的版本安装到临时 Web 配置，启动与重启本机服务，核对 HTTP 200 和 `ctx.modelOps.bind`，再移除插件。这两项联网检查用于发布后验证，不要求用户提供模型凭据。
+在仓库根目录运行 `node scripts/market-smoke.mjs`，用已安装的 DSH 解析本地索引并核对安装参数。候选版核对 README 中的稳定版命令，正式版核对包版本。加 `--published` 会联网检查 [GitHub 原始索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)、图标、npm 元数据和发布时间。加 `--install` 会从 npm 官方源把索引中的版本安装到临时 Web 配置，启动与重启本机服务，核对 HTTP 200 和 `ctx.modelOps.bind`，再移除插件。这两项联网检查用于发布后验证，不要求用户提供模型凭据。
+
+需要核对执行者、返工和整项验收时，按[执行方案评测指南](execution-plans.md)使用 `ctx.modelOps.bindPlan`。单会话采集继续使用下方的 `bind`。
 
 安装已有 headless 配置前，建议先在隔离的测试配置验证。以下命令会更改指定的 profile，仅供主动集成被动服务时使用。
 

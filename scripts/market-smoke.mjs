@@ -67,7 +67,15 @@ try {
   const [plugin] = index.plugins
   const [version] = plugin.versions
   assert.equal(plugin.name, 'dsh-modelops')
-  assert.equal(version.version, manifest.version)
+  // Development candidates must keep the public index pinned to the stable
+  // package shown in the installation guide until a release is published.
+  if (manifest.version.includes('-')) {
+    const readme = readFileSync(join(root, 'README.md'), 'utf8')
+    const spec = readme.match(/^dsh plugin --profile web add dsh-modelops@(\d+\.\d+\.\d+)$/m)
+    assert.equal(version.version, spec?.[1])
+  } else {
+    assert.equal(version.version, manifest.version)
+  }
   assert.equal(version.engines.dsh, requiredHost)
   assert.equal(plugin.icon, new URL('icon.png', indexUrl).href)
   assert.ok(existsSync(join(root, 'market/icon.png')))
@@ -78,7 +86,7 @@ try {
     assert.match(file, /^market\/[a-z0-9-]+\.png$/)
     assert.equal(readFileSync(join(root, file)).subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
   }
-  const expected = { spec: 'dsh-modelops@' + manifest.version, registry: 'https://registry.npmjs.org/' }
+  const expected = { spec: 'dsh-modelops@' + version.version, registry: 'https://registry.npmjs.org/' }
   const target = marketInstallTarget(plugin.name, version)
   assert.deepEqual(target, expected)
   if (process.argv.includes('--published')) {

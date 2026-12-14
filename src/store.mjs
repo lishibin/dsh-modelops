@@ -21,11 +21,13 @@ export function assertDirectory(path) {
   check(lstatSync(path).isDirectory(), 'Expected an ordinary directory')
 }
 export function initialize(dir, design) {
-  const manifest = plan(design)
+  return saveManifest(dir, plan(design), openPlan)
+}
+export function saveManifest(dir, manifest, open) {
   ensureDir(dir)
   assertDirectory(dir)
   if (existsSync(join(dir, 'manifest.json'))) {
-    const current = openPlan(dir)
+    const current = open(dir)
     check(
       fingerprint(current.design) === fingerprint(manifest.design),
       'Directory already belongs to another plan',
@@ -33,7 +35,9 @@ export function initialize(dir, design) {
     return current
   }
   check(!readdirSync(dir).length, 'Use a new or empty experiment directory')
-  saveNew(join(dir, 'manifest.json'), json(manifest))
+  const body = json(manifest)
+  check(Buffer.byteLength(body) <= 64 * 1024 * 1024, 'Manifest exceeds the 64 MiB file limit')
+  saveNew(join(dir, 'manifest.json'), body)
   return manifest
 }
 export function openPlan(dir) {
@@ -60,23 +64,7 @@ export function batches(dir) {
 export function ingest(dir, arm, run, proof) {
   const manifest = openPlan(dir)
   const batch = importRun(manifest, arm, run, proof)
-  const root = join(dir, 'ledger')
-  ensureDir(root)
-  assertDirectory(root)
-  const digest = fingerprint(batch),
-    path = join(root, digest + '.json')
-  const temp = join(root, '.' + randomUUID() + '.tmp')
-  saveNew(temp, json(batch))
-  let duplicate = false
-  try {
-    linkSync(temp, path)
-  } catch (error) {
-    if (error.code !== 'EEXIST') throw error
-    check(fingerprint(readJson(path)) === digest, 'Ledger digest mismatch')
-    duplicate = true
-  } finally {
-    unlinkSync(temp)
-  }
+  const { digest, duplicate } = appendBatch(dir, batch)
   const snapshot = reconcile(manifest, batches(dir))
   return {
     arm,
@@ -87,6 +75,31 @@ export function ingest(dir, arm, run, proof) {
     quarantined: snapshot.quarantined,
     missing: snapshot.rows.filter((r) => r.gaps.includes('MISSING')).length,
   }
+}
+export function appendBatch(dir, batch) {
+  const root = join(dir, 'ledger')
+  ensureDir(root)
+  assertDirectory(root)
+  const digest = fingerprint(batch),
+    path = join(root, digest + '.json')
+  const temp = join(root, '.' + randomUUID() + '.tmp')
+  const body = json(batch)
+  check(
+    Buffer.byteLength(body) <= 64 * 1024 * 1024,
+    'Ledger exceeds 64 MiB. Split the input into smaller batches.',
+  )
+  saveNew(temp, body)
+  let duplicate = false
+  try {
+    linkSync(temp, path)
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error
+    check(fingerprint(readJson(path)) === digest, 'Ledger digest mismatch')
+    duplicate = true
+  } finally {
+    unlinkSync(temp)
+  }
+  return { digest, duplicate }
 }
 
 export function proofTemplate(manifest, arm, run) {
@@ -130,15 +143,24 @@ export function generate(dir, options) {
     inputs = batches(dir)
   const report = analyze(manifest, inputs, options)
   const files = artifacts(report, reconcile(manifest, inputs).rows)
+  return writeReport(dir, report, files)
+}
+export function writeReport(dir, report, files) {
   const root = join(dir, 'reports')
   ensureDir(root)
   assertDirectory(root)
   // The analysis version stays stable across presentation-only revisions.
-  const destination = join(root, report.version.slice(0, 16) + '-' + fingerprint(files).slice(0, 12))
+  const destination = join(
+    root,
+    report.version.slice(0, 16) + '-' + fingerprint(files).slice(0, 12),
+  )
   if (existsSync(destination)) {
     assertDirectory(destination)
     for (const [name, body] of Object.entries(files)) {
-      check(readText(join(destination, name)) === body, 'Existing report differs from expected contents')
+      check(
+        readText(join(destination, name)) === body,
+        'Existing report differs from expected contents',
+      )
     }
   } else {
     const staging = mkdtempSync(join(root, '.render-'))

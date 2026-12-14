@@ -6,6 +6,28 @@
 
 A local model selection plugin for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). It compares two model routes on matched coding tasks, keeps static baselines and evaluates calibrated routing on held-out task groups. The default workflow is offline. Version 0.2 adds single-task execution through an isolated, opt-in DSH profile.
 
+## When is delegation worth the cost?
+
+From the v0.3 release candidate checkout, run `npm run demo:plans` and open the printed HTML path. It uses synthetic data and requires no credentials. The stable 0.2.0 installation instructions below apply to the two-route workflow.
+
+Compare a strong solo model (A), a light solo model (B), a strong coordinator with two strong workers (C), and the same coordinator with two light workers (D). C versus A isolates the effect of splitting work. D versus C isolates the change in worker route. Only preregistered, independently verifiable read-only work is eligible for C and D. The full held-out comparison also includes tasks that cannot be split, with single-model fallback.
+
+The new `plans` commands never start workers or activate Auto. Session owners may use `ctx.modelOps.bindPlan` to observe a fresh root and its direct local workers. Independent dispatch and final acceptance records are required. Missing evidence suppresses savings. The `review` verdict means the thresholds were met for human review. `retain` favors an existing strategy and `insufficient` calls for better evidence.
+
+Replay the synthetic files to check your integration from a checkout.
+
+```sh
+npm run demo:plans
+files=artifacts/v0.3/demo/fixtures
+study=.modelops/plan-replay
+node src/cli.mjs plans init "$files/design.json" "$study"
+node src/cli.mjs plans check "$study" "$files/run.json" --proof "$files/proof.json"
+node src/cli.mjs plans import "$study" "$files/run.json" --proof "$files/proof.json"
+node src/cli.mjs plans report "$study"
+```
+
+See the [sample design](../examples/execution-plan.json) and [protocol and evidence guide in Chinese](execution-plans.md). Keep v1 and v2 directories separate.
+
 ## Install the DSH plugin
 
 For an offline report, skip to the [CLI demo](#quick-start). To integrate session usage tracking with DSH `0.2.2-rc.5`, run this command in your target Web profile.

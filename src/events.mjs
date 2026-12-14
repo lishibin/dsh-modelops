@@ -35,13 +35,22 @@ function settledUsage(data) {
 }
 
 // Consume logical events only. Raw messages, tool calls and stream text never enter state.
-export function capture({ source, sessionId, runId, fromSeq = 0, firstSeq = 0, planned = null }) {
+export function capture({
+  source,
+  sessionId,
+  runId,
+  fromSeq = 0,
+  firstSeq = 0,
+  planned = null,
+  strictReceipts = false,
+}) {
   id(source, 'source')
   id(runId, 'runId')
   check(typeof sessionId === 'string' && sessionId.length > 0, 'Missing session ID')
   check(count(fromSeq) && count(firstSeq) && firstSeq <= fromSeq, 'Invalid event boundary')
   const session = hash(sessionId)
   const attempts = []
+  const receipts = strictReceipts ? new Map() : null
   const issues = new Set()
   let route = null,
     next = firstSeq,
@@ -56,6 +65,20 @@ export function capture({ source, sessionId, runId, fromSeq = 0, firstSeq = 0, p
     if (!count(event?.seq) || typeof event.type !== 'string') {
       issues.add('MALFORMED_EVENT')
       return
+    }
+    if (receipts) {
+      const data = event.data ?? {}
+      const summary =
+        event.type === 'request/header'
+          ? routeOf(data.header?.config)
+          : ['assistant/message', 'assistant/attempt'].includes(event.type)
+            ? settledUsage(data)
+            : event.type === 'turn/end'
+              ? String(data.reason?.kind)
+              : null
+      const key = fingerprint([event.type, summary])
+      if (event.seq < next && receipts.get(event.seq) !== key) issues.add('EVENT_CONFLICT')
+      else receipts.set(event.seq, key)
     }
     if (event.seq < next) return // duplicate delivery, stable on source/session/seq
     if (event.seq !== next) issues.add('SEQ_GAP')
