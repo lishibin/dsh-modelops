@@ -1,7 +1,7 @@
 {
   "name": "dsh-modelops",
-  "version": "0.3.0-rc.1",
-  "description": "Offline evaluation and opt-in model routing for DeepSeek Harness",
+  "version": "0.3.0",
+  "description": "Compare solo and delegated tasks by quality, latency and cost, with opt-in model routing for DeepSeek Harness",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lishibin/dsh-modelops.git"

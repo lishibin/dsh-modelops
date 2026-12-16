@@ -1,4 +1,4 @@
-# 执行方案评测 · v0.3 候选版
+# 执行方案评测 · v0.3
 
 一次分工包含协调、等待、合并和最终验收。省下执行者的费用之后，整项交付可能仍然更贵。`plans` 在同一批任务上分别测量这两个变化。
 
@@ -13,9 +13,11 @@
 
 这是离线实验。CLI 只读写本地实验文件，插件只观察显式绑定的会话。执行任务、隔离工作区、授权子会话和验收由集成方负责。`plans` 不发起模型调用、不分派工作、不写 DSH 配置。版本 2 的报告没有部署入口，所有结论均为 `activatable: false`。
 
+[实测记录](field-study.md)使用 16 道 JavaScript 题，包含 24 次有两名执行者同时工作的真实协作。下方示例使用独立的合成数据。
+
 ## 五分钟看完一次实验
 
-在候选版源码目录运行，使用 Node.js 22.19.0 或更高版本。无需安装 DSH 或配置 API 密钥。
+使用 Node.js 22.19.0 或更高版本。安装 CLI 后可运行 `dsh-modelops plans demo artifacts/plans`。下面的命令适用于源码目录，无需安装 DSH 或配置 API 密钥。
 
 ```sh
 npm run demo:plans
@@ -46,7 +48,7 @@ node src/cli.mjs plans import "$study" "$files/run.json" --proof "$files/proof.j
 node src/cli.mjs plans report "$study"
 ```
 
-候选包的命令行入口是 `dsh-modelops plans`。已在[独立 DSH 配置](auto.md)加载同一候选包时，也可以用 `dsh modelops plans`。已发布的 0.2.0 没有这组命令。新旧实验请使用不同目录。
+0.3.0 的命令行入口是 `dsh-modelops plans`。已在[独立 DSH 配置](auto.md)加载同一版本时，也可以用 `dsh modelops plans`。从 0.2.0 升级时，原有单模型评测和 Auto 命令仍然可用。新旧实验请使用不同目录。
 
 ## 在自己的仓库登记实验
 

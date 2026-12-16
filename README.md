@@ -6,15 +6,17 @@
 
 同样是修复缺陷，改 12 行代码和跨模块重构值得用同一个模型吗？ModelOps 在同一批代码任务上比较单模型、按任务固定分流和动态阈值，给出验收通过率、每成功任务成本和 P95 延迟。遇到证据不全或单模型已经足够划算时，报告会说明原因。
 
-**v0.2 支持显式启动的 Auto。** 默认在本地评测，普通聊天和手选模型保持原样。只有在独立 DSH 配置中执行 `run`，才会为一项新任务选定模型并发出请求。执行可能产生费用和工具副作用。模型调用和工具权限沿用 DSH。插件不代理凭据，离线评测不会改动现有 DSH 配置。
+**Auto 需要显式启动。** 默认在本地评测，普通聊天和手选模型保持原样。只有在独立 DSH 配置中执行 `run`，才会为一项新任务选定模型并发出请求。执行可能产生费用和工具副作用。模型调用和工具权限沿用 DSH。插件不代理凭据，离线评测不会改动现有 DSH 配置。
 
 [启用与停用 Auto](docs/auto.md) · [接入真实评测](docs/evidence.md) · [计算口径](docs/method.md) · [验证与贡献](docs/validation.md)
 
-## v0.3 候选版 · 什么时候值得分工
+## v0.3 · 什么时候值得分工
 
-同一强档模型带两名执行者，能比单独完成更划算吗？换轻档执行者，又能省下多少？在候选版源码目录运行 `npm run demo:plans`，打开输出的 HTML。演示使用合成数据，无需凭据。下面的 0.2.0 安装命令适用于已发布的稳定版。
+同一强档模型带两名执行者，能比单独完成更划算吗？换轻档执行者，又能省下多少？安装下方的独立 CLI 后，运行 `dsh-modelops plans demo artifacts/plans`，打开命令返回的 HTML 路径。演示使用合成数据，无需凭据。
 
 报告单独比较可分工任务上的四种方案，再把不能分工的任务加回去，检验分工规则是否胜过单模型、固定策略与 v0.2 路由。按整项交付核算协调、执行、重试和返工。回执不全时不展示节省率。实验不会自动分派工作，也不能启用 Auto。
+
+**实测结果**　在 [16 道 JavaScript 题](docs/field-study.md)中，6 道可分工的留出题用 Flash 单独执行和 Pro 带两名 Flash 都通过了 6/6。后者每成功一题的估算成本为前者的 19.1 倍。此次采用固定拆分和整题复核，结论限于这批题。
 
 [查看三种结论和接入步骤](docs/execution-plans.md) · [查看设计样例](examples/execution-plan.json)
 
@@ -22,11 +24,15 @@
 
 只想先看报告？直接跳到[离线体验](#离线体验)。需要接入会话用量的开发者，可在 DSH `0.2.2-rc.5` 中执行以下命令。它会修改目标 Web 配置，建议先在测试配置试用。
 
+**安装指定版本 v0.3.0**　从 GitHub Release 下载 [dsh-modelops-0.3.0.tgz](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0.tgz)，在下载目录执行 `dsh plugin --profile web add "$PWD/dsh-modelops-0.3.0.tgz"`。需要新接口 `bindPlan` 时请选择该版本。
+
+**安装 npm 最新可用版**　以下命令随 npm 的 latest 标签走。可先运行 `npm view dsh-modelops version --registry=https://registry.npmjs.org/` 核对版本。
+
 ```sh
-dsh plugin --profile web add dsh-modelops@0.2.0
+dsh plugin --profile web add dsh-modelops
 ```
 
-也可以用图形界面安装，任选一个入口即可。
+图形界面显示各自索引中的版本，安装前请核对版本号。
 
 - **已安装 [DSH Plugin Hub](https://dsh-plugin.org/zh/plugins/lishibin/dsh-modelops)**　进入「设置 → 插件市场」，搜索 `ModelOps`，核对作者 `@lishibin` 后点击「安装」。[查看搜索结果](https://github.com/lishibin/dsh-modelops/blob/main/market/hub-zh.png)
 - **自定义索引**　在「插件 → 发现」添加[项目索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)，搜索 `dsh-modelops` 并安装。看到「已安装」后，点击[「立即启用」](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png)。
@@ -35,16 +41,17 @@ dsh plugin --profile web add dsh-modelops@0.2.0
 
 ## 离线体验
 
-以下命令全局安装独立 CLI 并生成模拟报告，需要 Node.js 22.19 或更高版本。无需 DSH、API 密钥或真实模型。也可以在[空目录内体验](https://github.com/lishibin/dsh-modelops/tree/main/market#用同一份任务复现选模)，避免全局安装。
+先下载 [dsh-modelops-0.3.0.tgz](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0.tgz)，在下载目录执行以下命令，全局安装独立 CLI 并生成模拟报告，需要 Node.js 22.19 或更高版本。无需 DSH、API 密钥或真实模型。也可以在[空目录内体验](https://github.com/lishibin/dsh-modelops/tree/main/market#用同一份任务复现选模)，避免全局安装。
 
 ```sh
-npm install --global dsh-modelops@0.2.0
+npm install --global ./dsh-modelops-0.3.0.tgz
+dsh-modelops plans demo artifacts/plans
 dsh-modelops demo artifacts/demo
 ```
 
-也可从 [GitHub Release](https://github.com/lishibin/dsh-modelops/releases/tag/v0.2.0) 下载压缩包，运行 `npm install --global ./dsh-modelops-0.2.0.tgz`。下面的源码命令在仓库根目录执行。已安装的用户可以把 `node src/cli.mjs` 换成 `dsh-modelops`。
+[GitHub Release](https://github.com/lishibin/dsh-modelops/releases/tag/v0.3.0) 还提供报告包、源码和 SHA256SUMS。下面的源码命令在仓库根目录执行。已安装的用户可以把 `node src/cli.mjs` 换成 `dsh-modelops`。
 
-用浏览器打开命令返回的 `html` 文件。这张截图来自发布版的模拟报告。两种分流方案都通过了 72 个留出任务，固定分流每成功任务花费 0.070 美元，动态方案为 0.055 美元。换一组输入，[轻档单模型就能达到同样的效果](https://github.com/lishibin/dsh-modelops/blob/main/market/retain.png)。这里的模型结果和计费都是模拟值，无法据此推算真实节省金额。
+两条演示命令各返回一个 `html` 路径。第一份报告比较单模型和协作，第二份报告比较单模型和分流。下图来自第二份模拟报告。两种分流方案都通过了 72 个留出任务，固定分流每成功任务花费 0.070 美元，动态方案为 0.055 美元。换一组输入，[轻档单模型就能达到同样的效果](https://github.com/lishibin/dsh-modelops/blob/main/market/retain.png)。这里的模型结果和计费都是模拟值，无法据此推算真实节省金额。
 
 ![模型性价比报告示例，比较单模型、固定分流和动态阈值](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/compare.png)
 

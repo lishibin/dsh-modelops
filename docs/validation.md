@@ -52,7 +52,14 @@ P0 包含并发的两次不同路由、一次手动选择和一次取消。取�
 
 ## 给集成开发者
 
-在仓库根目录运行 `node scripts/market-smoke.mjs`，用已安装的 DSH 解析本地索引并核对安装参数。候选版核对 README 中的稳定版命令，正式版核对包版本。加 `--published` 会联网检查 [GitHub 原始索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)、图标、npm 元数据和发布时间。加 `--install` 会从 npm 官方源把索引中的版本安装到临时 Web 配置，启动与重启本机服务，核对 HTTP 200 和 `ctx.modelOps.bind`，再移除插件。这两项联网检查用于发布后验证，不要求用户提供模型凭据。
+从本地压缩包测试 Web 安装时，在项目根目录执行以下命令。第二条命令只接收当前版本的压缩包，使用临时 Web 配置，核对实际安装版本、两个绑定入口、HTTP 200、重启和卸载。这个测试不读取线上版本。
+
+~~~sh
+npm pack --offline
+node scripts/market-smoke.mjs --archive "./dsh-modelops-$(node -p 'require("./package.json").version').tgz"
+~~~
+
+在仓库根目录运行 `node scripts/market-smoke.mjs`，用已安装的 DSH 解析本地索引并核对安装参数。核对项目索引指南中的 npm 安装命令。GitHub 压缩包和 npm 索引可以先后发布，分别核对各自的安装版本。加 `--published` 会联网检查 [GitHub 原始索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)、图标、npm 元数据和发布时间。加 `--install` 会从 npm 官方源把索引中的版本安装到临时 Web 配置，启动与重启本机服务，核对 HTTP 200、`ctx.modelOps.bind` 和 0.3 起提供的 `ctx.modelOps.bindPlan`，再移除插件。这两项联网检查用于发布后验证，不要求用户提供模型凭据。
 
 需要核对执行者、返工和整项验收时，按[执行方案评测指南](execution-plans.md)使用 `ctx.modelOps.bindPlan`。单会话采集继续使用下方的 `bind`。
 

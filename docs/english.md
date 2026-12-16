@@ -8,7 +8,9 @@ A local model selection plugin for [DeepSeek Harness](https://github.com/deepsee
 
 ## When is delegation worth the cost?
 
-From the v0.3 release candidate checkout, run `npm run demo:plans` and open the printed HTML path. It uses synthetic data and requires no credentials. The stable 0.2.0 installation instructions below apply to the two-route workflow.
+In a [16-task study using real model calls](field-study.md), Flash alone and Pro with two Flash workers each solved all six splittable holdout tasks. With full rechecking, the team cost 19.1 times as much per accepted task at published API rates. These short JavaScript exercises do not establish a general ranking. The report archive includes the questions and per-call counts.
+
+With the 0.3.0 CLI installed, run `dsh-modelops plans demo artifacts/plans` and open the printed HTML path. This demo uses synthetic data and requires no credentials.
 
 Compare a strong solo model (A), a light solo model (B), a strong coordinator with two strong workers (C), and the same coordinator with two light workers (D). C versus A isolates the effect of splitting work. D versus C isolates the change in worker route. Only preregistered, independently verifiable read-only work is eligible for C and D. The full held-out comparison also includes tasks that cannot be split, with single-model fallback.
 
@@ -30,25 +32,25 @@ See the [sample design](../examples/execution-plan.json) and [protocol and evide
 
 ## Install the DSH plugin
 
-For an offline report, skip to the [CLI demo](#quick-start). To integrate session usage tracking with DSH `0.2.2-rc.5`, run this command in your target Web profile.
+For an offline report, skip to the [CLI demo](#quick-start). To integrate session usage tracking with DSH `0.2.2-rc.5`, download [dsh-modelops-0.3.0.tgz](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0.tgz) for v0.3.0 and run `dsh plugin --profile web add "$PWD/dsh-modelops-0.3.0.tgz"` from its directory. To use the version currently tagged latest on npm instead, use the following command. Check its version first if you need `bindPlan`.
 
 ```sh
-dsh plugin --profile web add dsh-modelops@0.2.0
+dsh plugin --profile web add dsh-modelops
 ```
 
 You can also install the bundle through either of these interfaces.
 
 - With [DSH Plugin Hub](https://dsh-plugin.org/plugins/lishibin/dsh-modelops) installed, open **Settings → Plugin Hub**, search for `ModelOps`, check that [the result](https://github.com/lishibin/dsh-modelops/blob/main/market/hub-en.png) lists `@lishibin`, then select **Install**.
-- In **Plugins → Discover**, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json), install `dsh-modelops@0.2.0`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png).
+- In **Plugins → Discover**, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json), install `dsh-modelops`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png).
 
 The integration owner must bind a fresh session to the Cordis service `ctx.modelOps`. Ordinary chats remain unchanged. There is no new Web panel. Use the standalone CLI and a separate profile for opt-in routing.
 
 ## Quick start
 
-This installs the standalone CLI globally and runs a simulated demo on Node.js 22.19+. No API key or DSH installation is required.
+Download [dsh-modelops-0.3.0.tgz](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0.tgz) and run these commands from the download directory. This installs the standalone CLI globally and runs a simulated demo on Node.js 22.19+. No API key or DSH installation is required.
 
 ```sh
-npm install --global dsh-modelops@0.2.0
+npm install --global ./dsh-modelops-0.3.0.tgz
 dsh-modelops demo artifacts/demo
 ```
 

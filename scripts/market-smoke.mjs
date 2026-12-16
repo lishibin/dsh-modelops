@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { isolated, root, requiredHost } from './host-env.mjs'
@@ -14,7 +14,7 @@ const patch = join(home, 'probe.yml')
 const probe = join(home, 'probe.mjs')
 const indexUrl = 'https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json'
 
-async function boot(env) {
+async function boot(env, installed) {
   const server = spawn(
     process.execPath,
     [env.DSH_TEST_BIN, 'web', '--patch', patch, '--no-open', '--port', '0'],
@@ -33,7 +33,10 @@ async function boot(env) {
       if (server.exitCode !== null) throw Error('DSH Web stopped during startup')
       const local = output.match(/dsh web: (http:\/\/127\.0\.0\.1:\d+\/\?token=\S+)/)
       if (local && existsSync(receipt)) {
-        assert.equal(JSON.parse(readFileSync(receipt, 'utf8')).bind, true)
+        assert.deepEqual(JSON.parse(readFileSync(receipt, 'utf8')), {
+          bind: true,
+          bindPlan: installed !== '0.2.0',
+        })
         const login = await fetch(local[1], { redirect: 'manual', signal: AbortSignal.timeout(5000) })
         const cookie = login.headers.get('set-cookie')?.split(';')[0]
         await login.body?.cancel()
@@ -63,18 +66,30 @@ try {
   const local = readFileSync(join(root, 'market/index.json'), 'utf8')
   const index = parseMarketIndex(JSON.parse(local), indexUrl)
   const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  const args = process.argv.slice(2)
+  const archive = args[0] === '--archive' ? resolve(args[1] ?? '') : null
+  if (archive) {
+    assert.equal(args.length, 2, 'Use --archive <local.tgz> on its own')
+    assert.equal(basename(archive), manifest.name + '-' + manifest.version + '.tgz')
+    assert(existsSync(archive))
+  } else {
+    assert(args.every((arg) => ['--install', '--published'].includes(arg)))
+  }
   assert.equal(index.plugins.length, 1)
   const [plugin] = index.plugins
   const [version] = plugin.versions
   assert.equal(plugin.name, 'dsh-modelops')
-  // Development candidates must keep the public index pinned to the stable
-  // package shown in the installation guide until a release is published.
-  if (manifest.version.includes('-')) {
-    const readme = readFileSync(join(root, 'README.md'), 'utf8')
-    const spec = readme.match(/^dsh plugin --profile web add dsh-modelops@(\d+\.\d+\.\d+)$/m)
-    assert.equal(version.version, spec?.[1])
-  } else {
-    assert.equal(version.version, manifest.version)
+  // A GitHub release can precede npm. The market guide pins an available npm
+  // version. A pinned root README must agree with it, including during development.
+  const installLine = /^dsh plugin --profile web add dsh-modelops(?:@(\d+\.\d+\.\d+))?$/m
+  const pin = readFileSync(join(root, 'market/README.md'), 'utf8').match(installLine)
+  const spec = readFileSync(join(root, 'README.md'), 'utf8').match(installLine)
+  assert.equal(version.version, pin?.[1])
+  assert(spec, 'Missing Web install command in README')
+  if (spec[1]) assert.equal(version.version, spec[1])
+  if (manifest.version !== version.version && !manifest.version.includes('-')) {
+    assert(!spec[1], 'Pin only after the npm version is available')
+    assert(readFileSync(join(root, 'README.md'), 'utf8').includes(plugin.name + '-' + manifest.version + '.tgz'))
   }
   assert.equal(version.engines.dsh, requiredHost)
   assert.equal(plugin.icon, new URL('icon.png', indexUrl).href)
@@ -111,32 +126,37 @@ try {
     assert.deepEqual(published.dsh.bundle, manifest.dsh.bundle)
     assert.equal(version.publishTimestamp, Math.floor(Date.parse(info.time[version.version]) / 1000))
   }
-  if (process.argv.includes('--install')) {
+  if (archive || args.includes('--install')) {
     env.npm_config_registry = target.registry
     env.npm_config_ignore_scripts = 'true'
+    if (archive) env.npm_config_offline = 'true'
     const dump = () => run('web', '--dump-config').includes('id: dsh-modelops')
     assert.equal(dump(), false)
-    run('plugin', '--profile', 'web', 'add', target.spec)
+    run('plugin', '--profile', 'web', 'add', archive ?? target.spec)
     assert.equal(dump(), true)
+    const [profile] = JSON.parse(run('plugin', '--profile', 'web', 'list', '--json', '--depth=0'))
+    const installed = profile.dependencies[plugin.name].version
+    assert.equal(installed, archive ? manifest.version : version.version)
     writeFileSync(probe, `
 import { writeFileSync } from 'node:fs'
 export const name = 'modelops-activation-probe'
 export const inject = ['modelOps']
 export function apply(ctx) {
   const bind = typeof ctx.modelOps.bind === 'function'
-  writeFileSync(${JSON.stringify(receipt)}, JSON.stringify({ bind }))
+  const bindPlan = typeof ctx.modelOps.bindPlan === 'function'
+  writeFileSync(${JSON.stringify(receipt)}, JSON.stringify({ bind, bindPlan }))
 }
 `)
     const source = JSON.stringify(pathToFileURL(probe).href)
     writeFileSync(patch, `- insert:\n    - id: modelops-activation-probe\n      name: ${source}\n`)
-    await boot(env)
+    await boot(env, installed)
     rmSync(receipt)
-    await boot(env)
+    await boot(env, installed)
     run('plugin', '--profile', 'web', 'remove', plugin.name)
     assert.equal(dump(), false)
-    console.log('Web profile install, service activation, HTTP 200, restart and removal verified.')
+    console.log('Web profile install, service activation, HTTP 200, restart and removal verified.', installed)
   }
-  console.log('Market index OK', requiredHost, target.spec)
+  console.log(archive ? 'Local archive OK' : 'Market index OK', requiredHost, archive ? basename(archive) : target.spec)
 } finally {
   rmSync(home, { recursive: true, force: true })
 }
