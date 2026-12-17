@@ -22,34 +22,39 @@
 
 ## 安装 DSH 插件
 
-只想先看报告？直接跳到[离线体验](#离线体验)。需要接入会话用量的开发者，可在 DSH `0.2.2-rc.5` 中执行以下命令。它会修改目标 Web 配置，建议先在测试配置试用。
-
-**安装指定版本 v0.3.0**　从 GitHub Release 下载 [dsh-modelops-0.3.0.tgz](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0.tgz)，在下载目录执行 `dsh plugin --profile web add "$PWD/dsh-modelops-0.3.0.tgz"`。需要新接口 `bindPlan` 时请选择该版本。
-
-**安装 npm 最新可用版**　以下命令随 npm 的 latest 标签走。可先运行 `npm view dsh-modelops version --registry=https://registry.npmjs.org/` 核对版本。
+只想先看报告？直接跳到[离线体验](#离线体验)。需要接入会话用量时，可在 DSH `0.2.2-rc.5` 的 Web 配置中首次安装 npm 稳定版。以下命令会修改目标配置。已装 0.2.0 的用户请看[升级步骤](#从-020-升级)。
 
 ```sh
 dsh plugin --profile web add dsh-modelops
 ```
 
-图形界面显示各自索引中的版本，安装前请核对版本号。
+也可以用图形界面安装，任选一个入口即可。
 
 - **已安装 [DSH Plugin Hub](https://dsh-plugin.org/zh/plugins/lishibin/dsh-modelops)**　进入「设置 → 插件市场」，搜索 `ModelOps`，核对作者 `@lishibin` 后点击「安装」。[查看搜索结果](https://github.com/lishibin/dsh-modelops/blob/main/market/hub-zh.png)
 - **自定义索引**　在「插件 → 发现」添加[项目索引](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json)，搜索 `dsh-modelops` 并安装。看到「已安装」后，点击[「立即启用」](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png)。
 
 插件提供 Cordis 服务 `ctx.modelOps`，只采集集成方显式绑定的新会话用量。普通聊天保持原样，Web 端没有新增面板。评测报告与 Auto 需要独立 CLI。详见[安装和移除](https://github.com/lishibin/dsh-modelops/tree/main/market)及[服务接入示例](docs/validation.md)。
 
-## 离线体验
+## 从 0.2.0 升级
 
-先下载 [dsh-modelops-0.3.0.tgz](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0.tgz)，在下载目录执行以下命令，全局安装独立 CLI 并生成模拟报告，需要 Node.js 22.19 或更高版本。无需 DSH、API 密钥或真实模型。也可以在[空目录内体验](https://github.com/lishibin/dsh-modelops/tree/main/market#用同一份任务复现选模)，避免全局安装。
+已有配置可能保留旧版本。显式指定版本后，检查输出中的 `dsh-modelops` 为 `0.3.0`，再重启目标 Web 服务。无需先卸载。
 
 ```sh
-npm install --global ./dsh-modelops-0.3.0.tgz
+dsh plugin --profile web add dsh-modelops@0.3.0
+dsh plugin --profile web list --depth=0 --json
+```
+
+## 离线体验
+
+以下命令全局安装独立 CLI 并生成模拟报告，需要 Node.js 22.19 或更高版本。无需 DSH、API 密钥或真实模型。也可以在[空目录内体验](https://github.com/lishibin/dsh-modelops/tree/main/market#用同一份任务复现选模)，避免全局安装。
+
+```sh
+npm install --global dsh-modelops@0.3.0 --registry=https://registry.npmjs.org/
 dsh-modelops plans demo artifacts/plans
 dsh-modelops demo artifacts/demo
 ```
 
-[GitHub Release](https://github.com/lishibin/dsh-modelops/releases/tag/v0.3.0) 还提供报告包、源码和 SHA256SUMS。下面的源码命令在仓库根目录执行。已安装的用户可以把 `node src/cli.mjs` 换成 `dsh-modelops`。
+也可从 [GitHub Release](https://github.com/lishibin/dsh-modelops/releases/tag/v0.3.0) 下载压缩包，运行 `npm install --global ./dsh-modelops-0.3.0.tgz`。下面的源码命令在仓库根目录执行。已安装的用户可以把 `node src/cli.mjs` 换成 `dsh-modelops`。
 
 两条演示命令各返回一个 `html` 路径。第一份报告比较单模型和协作，第二份报告比较单模型和分流。下图来自第二份模拟报告。两种分流方案都通过了 72 个留出任务，固定分流每成功任务花费 0.070 美元，动态方案为 0.055 美元。换一组输入，[轻档单模型就能达到同样的效果](https://github.com/lishibin/dsh-modelops/blob/main/market/retain.png)。这里的模型结果和计费都是模拟值，无法据此推算真实节省金额。
 

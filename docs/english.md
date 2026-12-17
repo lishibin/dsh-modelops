@@ -32,7 +32,7 @@ See the [sample design](../examples/execution-plan.json) and [protocol and evide
 
 ## Install the DSH plugin
 
-For an offline report, skip to the [CLI demo](#quick-start). To integrate session usage tracking with DSH `0.2.2-rc.5`, download [dsh-modelops-0.3.0.tgz](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0.tgz) for v0.3.0 and run `dsh plugin --profile web add "$PWD/dsh-modelops-0.3.0.tgz"` from its directory. To use the version currently tagged latest on npm instead, use the following command. Check its version first if you need `bindPlan`.
+For an offline report, skip to the [CLI demo](#quick-start). For a first install on DSH `0.2.2-rc.5`, run this command in your target Web profile. It follows the npm latest tag. If you already have 0.2.0, follow the [upgrade steps](#upgrade-from-020).
 
 ```sh
 dsh plugin --profile web add dsh-modelops
@@ -41,16 +41,25 @@ dsh plugin --profile web add dsh-modelops
 You can also install the bundle through either of these interfaces.
 
 - With [DSH Plugin Hub](https://dsh-plugin.org/plugins/lishibin/dsh-modelops) installed, open **Settings → Plugin Hub**, search for `ModelOps`, check that [the result](https://github.com/lishibin/dsh-modelops/blob/main/market/hub-en.png) lists `@lishibin`, then select **Install**.
-- In **Plugins → Discover**, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json), install `dsh-modelops`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png).
+- In **Plugins → Discover**, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json), install `dsh-modelops@0.3.0`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png).
 
 The integration owner must bind a fresh session to the Cordis service `ctx.modelOps`. Ordinary chats remain unchanged. There is no new Web panel. Use the standalone CLI and a separate profile for opt-in routing.
 
-## Quick start
+## Upgrade from 0.2.0
 
-Download [dsh-modelops-0.3.0.tgz](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0.tgz) and run these commands from the download directory. This installs the standalone CLI globally and runs a simulated demo on Node.js 22.19+. No API key or DSH installation is required.
+An existing Web profile can retain the old version. Specify the version explicitly, check that the list shows `dsh-modelops` at `0.3.0`, then restart the target Web service. You can upgrade in place.
 
 ```sh
-npm install --global ./dsh-modelops-0.3.0.tgz
+dsh plugin --profile web add dsh-modelops@0.3.0
+dsh plugin --profile web list --depth=0 --json
+```
+
+## Quick start
+
+This installs the standalone CLI globally and runs a simulated demo on Node.js 22.19+. No API key or DSH installation is required.
+
+```sh
+npm install --global dsh-modelops@0.3.0 --registry=https://registry.npmjs.org/
 dsh-modelops demo artifacts/demo
 ```
 
