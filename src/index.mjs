@@ -1,4 +1,11 @@
-export { plan, verifyPlan, validateDesign, DSH_VERSION, EVAL_VERSION } from './plan.mjs'
+export {
+  plan,
+  verifyPlan,
+  validateDesign,
+  DSH_VERSION,
+  DSH_VERSIONS,
+  EVAL_VERSION,
+} from './plan.mjs'
 export { capture, inspectLog } from './events.mjs'
 export { costUsd, tokens, sumTokens } from './usage.mjs'
 export { importRun, reconcile } from './importer.mjs'

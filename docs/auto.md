@@ -34,9 +34,9 @@ dsh-modelops simulate artifacts/demo task.json --strategy fixed-by-task
 
 ## 1. 登记实际评测
 
-使用 Node.js 22.19+ 和 `@deepseek-ai/dsh@0.2.2-rc.5`。先确认自己的 DSH 已配置好候选模型。插件没有单独的凭据配置。以下示例假定 `dsh-modelops` 和 `dsh` 均可直接执行。
+宿主验证使用 Node.js 24.22.3。运行 `dsh --version`，确认结果属于[已验证的四个版本](validation.md#兼容范围)。先确认自己的 DSH 已配置好候选模型。插件没有单独的凭据配置。以下示例假定 `dsh-modelops` 和 `dsh` 均可直接执行。
 
-在[实验设计](evidence.md)中将 `kind` 设为 `repository`，使用真实仓库、验收器与样本。对每个已授权的 API 基地址执行以下命令。地址只填适配器配置的根路径，不加请求方法路径、密钥、查询串或片段。
+在[实验设计](evidence.md)中将 `kind` 设为 `repository`，将 `dshVersion` 设为当前 DSH 的完整版本号，使用真实仓库、验收器与样本。对每个已授权的 API 基地址执行以下命令。地址只填适配器配置的根路径，不加请求方法路径、密钥、查询串或片段。
 
 ```sh
 dsh-modelops endpoint https://api.deepseek.com/anthropic
@@ -45,6 +45,8 @@ dsh-modelops endpoint https://api.deepseek.com/anthropic
 把返回的 `endpointSha256` 加到对应的 `routes.light` 和 `routes.strong`。计算方式为 URL 规范化、去掉末尾斜杠后取 UTF-8 字符串 SHA-256。两路线可使用同一基地址。按实际注册情况填写明确的 `provider`、`model`、`reasoningEffort`、`backend`、`revision` 和价格。DSH 自带的 DeepSeek API 适配器使用 `deepseek-official`。有默认推理档位的模型必须显式指定已验证的档位。
 
 先 `plan`，再执行两组受控评测，并用 `import` 导入每条路线的独立验收凭据。凭据里的 `actual.endpointSha256` 来自实际适配器观测。不要把清单中的值照抄为执行证据。缺少端点指纹、费用、独立验收或留出样本会阻止启用。完整步骤见[证据协议](evidence.md)。
+
+切换宿主版本时，请在新目录重新登记实验、采集证据并审批策略。旧策略若省略 `dshVersion`，按 `0.2.2-rc.5` 处理。当前宿主与证据版本不符时，Auto 会在发送模型请求前以 `HOST_VERSION_MISMATCH` 弃权。
 
 ## 2. 为项目建独立配置
 

@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { realpathSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { randomUUID } from 'node:crypto'
-import { arms, DSH_VERSION } from './plan.mjs'
+import { arms, DSH_VERSIONS } from './plan.mjs'
 import { check, count, digest, hash, readJson } from './util.mjs'
 import { routeOf, sameRoute, validName } from './events.mjs'
 
@@ -185,6 +185,12 @@ async function dispatch(ctx, api, { runId, selection, prompt, guard, signal, pri
   }
 }
 
+export function launcherVersion(host = createRequire(realpathSync(process.argv[1]))) {
+  const version = readJson(host.resolve('@deepseek-ai/dsh-agent/package.json')).version
+  check(DSH_VERSIONS.includes(version), 'Unsupported DSH version')
+  return version
+}
+
 export async function createHost(ctx) {
   check(ctx.get('profileContext')?.name === 'modelops', 'Use the isolated modelops profile')
   const loader = ctx.get('loader')
@@ -204,11 +210,12 @@ export async function createHost(ctx) {
     'Create a new isolated profile for Auto',
   )
   const host = createRequire(realpathSync(process.argv[1]))
+  const version = launcherVersion(host)
   const load = async (name) => {
     const spec = '@deepseek-ai/dsh-' + name
     check(
-      readJson(host.resolve(spec + '/package.json')).version === DSH_VERSION,
-      'Unsupported DSH version',
+      readJson(host.resolve(spec + '/package.json')).version === version,
+      'Inconsistent DSH component versions',
     )
     return import(pathToFileURL(host.resolve(spec)).href)
   }
@@ -217,7 +224,10 @@ export async function createHost(ctx) {
   )
   const api = { llm, agent, environment, protocol }
   return {
-    catalog: (access) => catalogOf(ctx, api, access),
+    catalog: (access, expected = version) => {
+      check(version === expected, 'HOST_VERSION_MISMATCH')
+      return catalogOf(ctx, api, access)
+    },
     dispatch: (args) => dispatch(ctx, api, args),
   }
 }

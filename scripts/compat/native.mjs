@@ -63,6 +63,7 @@ assert.equal(events.terminal, 'completed')
 assert.deepEqual(events.gaps, [])
 assert.equal(events.observedCostUsd, trial.metrics.costUsd)
 const d = fixture().manifest.design
+d.dshVersion = process.env.DSH_TEST_VERSION
 d.benchmark = run.benchmark
 d.cases = [{ ...d.cases[0], id: 'first' }]
 d.routes.light = {

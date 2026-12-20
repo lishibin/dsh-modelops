@@ -256,6 +256,7 @@ export function apply(ctx) {
   async function run() {
     await ctx.get('loader')?.await()
     const design = planDesign('publishable', 1)
+    design.dshVersion = process.env.DSH_TEST_VERSION
     for (const r of Object.values(design.routes)) r.provider = provider
     const c = design.cases[0]
     design.cases = [c]

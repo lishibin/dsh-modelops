@@ -12,6 +12,7 @@ import {
 } from './control.mjs'
 import { parseTask, routeTask } from './routing.mjs'
 import { sameRoute } from './events.mjs'
+import { DSH_VERSION } from './plan.mjs'
 
 function files(dir, runId) {
   const root = join(controlRoot(dir), 'runs')
@@ -33,7 +34,7 @@ export function receipt(dir, runId) {
 const refuse = (reason, runId) => ({ action: 'abstain', reason, runId, confirm: null })
 function eligibility(policy, access, task, catalog) {
   checkCurrent(policy, access)
-  return routeTask(policy, task, access, catalog(access))
+  return routeTask(policy, task, access, catalog(access, policy.dshVersion ?? DSH_VERSION))
 }
 
 export function preview(dir, raw, catalog, shadowVersion) {
@@ -47,7 +48,7 @@ export function preview(dir, raw, catalog, shadowVersion) {
   try {
     decision = eligibility(policy, access, task, catalog)
   } catch (error) {
-    const reason = ['EXPIRED', 'STALE_EVIDENCE'].includes(error.message)
+    const reason = ['EXPIRED', 'STALE_EVIDENCE', 'HOST_VERSION_MISMATCH'].includes(error.message)
       ? error.message
       : 'REVIEW_REQUIRED'
     return refuse(reason, task.runId)

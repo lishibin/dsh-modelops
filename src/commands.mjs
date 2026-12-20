@@ -6,7 +6,7 @@ import { inspectLog } from './events.mjs'
 import { check, json, readJson, readText, saveNew } from './util.mjs'
 import { generate, initialize, ingest, openPlan, proofTemplate, demo } from './store.mjs'
 import { verdicts } from './report.mjs'
-import { DSH_VERSION, EVAL_VERSION } from './plan.mjs'
+import { DSH_VERSIONS, EVAL_VERSION } from './plan.mjs'
 import { createProfile } from './profile.mjs'
 import {
   initializeAccess,
@@ -73,7 +73,7 @@ Strategies are calibrated-pair (default), fixed-by-task, light or strong.
 Only run enqueues a task. Simulation never authorizes a real call.
 
 Results are local. Only profile creates a new isolated DSH profile. No existing profile is modified.
-Use dsh-eval ${EVAL_VERSION} exports and DSH ${DSH_VERSION} logical v4 logs.
+Use dsh-eval ${EVAL_VERSION} exports and DSH ${DSH_VERSIONS.join(' or ')} logical v4 logs.
 A zero exit code means the command succeeded. Inspect gate.verdict in report.json.`
 
 const spec = {

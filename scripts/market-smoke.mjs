@@ -7,6 +7,7 @@ import { basename, join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 import { isolated, root, requiredHost } from './host-env.mjs'
+import { DSH_VERSIONS } from '../src/plan.mjs'
 
 const home = mkdtempSync(join(tmpdir(), 'modelops-market-'))
 const receipt = join(home, 'active.json')
@@ -60,8 +61,13 @@ async function boot(env, installed) {
 
 try {
   const { env, run } = isolated(home)
+  const host = createRequire(env.DSH_TEST_BIN)
   const { parseMarketIndex, marketInstallTarget } = await import(
-    pathToFileURL(createRequire(env.DSH_TEST_BIN).resolve('@deepseek-ai/dsh-plugin-market-index')).href
+    pathToFileURL(host.resolve('@deepseek-ai/dsh-plugin-market-index')).href
+  )
+  // Use the host's own prerelease rules. No version exemptions.
+  const { evaluatePluginCompatibility } = await import(
+    pathToFileURL(host.resolve('@deepseek-ai/dsh-app-boot')).href
   )
   const local = readFileSync(join(root, 'market/index.json'), 'utf8')
   const index = parseMarketIndex(JSON.parse(local), indexUrl)
@@ -87,11 +93,19 @@ try {
   assert.equal(version.version, pin?.[1])
   assert(spec, 'Missing Web install command in README')
   if (spec[1]) assert.equal(version.version, spec[1])
-  if (manifest.version !== version.version && !manifest.version.includes('-')) {
+  if (!archive && manifest.version !== version.version && !manifest.version.includes('-')) {
     assert(!spec[1], 'Pin only after the npm version is available')
     assert(readFileSync(join(root, 'README.md'), 'utf8').includes(plugin.name + '-' + manifest.version + '.tgz'))
   }
-  assert.equal(version.engines.dsh, requiredHost)
+  for (const v of DSH_VERSIONS) assert.equal(evaluatePluginCompatibility(manifest, {}, v), undefined)
+  for (const v of ['0.2.2-rc.4', '0.4.0-alpha.1', '0.4.0']) {
+    assert(evaluatePluginCompatibility(manifest, {}, v), 'Unexpectedly supports ' + v)
+  }
+  if (!archive) {
+    const entry = { name: plugin.name, version: version.version, engines: version.engines }
+    assert.equal(evaluatePluginCompatibility(entry, {}, requiredHost), undefined)
+    if (manifest.version === version.version) assert.equal(version.engines.dsh, manifest.engines.dsh)
+  }
   assert.equal(plugin.icon, new URL('icon.png', indexUrl).href)
   assert.ok(existsSync(join(root, 'market/icon.png')))
   const screenshots = JSON.parse(readFileSync(join(root, 'screenshots.json'), 'utf8'))
@@ -122,7 +136,7 @@ try {
     }
     const info = await (await read(new URL(plugin.name, target.registry))).json()
     const published = info.versions[version.version]
-    assert.equal(published.engines.dsh, requiredHost)
+    assert.equal(published.engines.dsh, version.engines.dsh)
     assert.deepEqual(published.dsh.bundle, manifest.dsh.bundle)
     assert.equal(version.publishTimestamp, Math.floor(Date.parse(info.time[version.version]) / 1000))
   }

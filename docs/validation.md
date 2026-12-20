@@ -5,9 +5,13 @@
 | 组件 | 受测范围 |
 | --- | --- |
 | 运行时 | Node.js 22.19.0 和 24.22.3 的单元测试，Darwin x64。宿主验证使用 Node.js 24.22.3 |
-| DSH | `@deepseek-ai/dsh@0.2.2-rc.5`，Web、headless、独立 modelops 配置、Cordis bundle |
+| DSH | `0.2.2-rc.5`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4`，Web、headless、独立 modelops 配置、Cordis bundle |
 | 上游评测 | `dsh-eval@0.5.40` 的 EvalRun 格式。兼容性试验使用独立依赖树和本地测试适配器 |
 | 执行范围 | 离线 CLI、显式绑定的新会话、独立 modelops 配置中由使用者确认的单任务 Auto。默认 headless bundle 仍只被动采集 |
+
+0.3.1 的插件安装范围为 `>=0.2.2-rc.5 <0.4.0-0`。市场测试调用 DSH 自身的兼容性检查器，核对以上四个版本均可安装，并验证 `0.2.2-rc.4`、`0.4.0-alpha.1` 和 `0.4.0` 仍被拒绝。范围内其他版本尚未逐一测试。
+
+实验设计的 `dshVersion` 只能填表中四个版本之一。示例默认使用 `0.2.2-rc.5`。在新目录登记实验前，按 `dsh --version` 填写实际版本。Auto 会核对宿主组件和策略的版本，切换宿主后需重新评测、审批。独立 CLI 需要 Node.js 22.19+，宿主另有 Node.js 版本要求。
 
 ## 在源码目录验证
 
@@ -26,14 +30,14 @@ npm run smoke:compat
 npm run smoke:paired
 ```
 
-前 3 条可以在没有 DSH 的环境运行。宿主测试须将锁定版本的 dsh 放在 PATH 上，或设置 `DSH_BIN` 指向它的 Node 启动文件。bundle 测试还需要 DSH 使用的包管理器。首次安装兼容依赖时需要 npm 仓库连接或缓存，运行时不依赖这些包。测试只启动本地模拟适配器。宿主脚本创建临时 HOME、DSH_HOME 和独立工作区，仅传入运行必需的环境变量。
+前 3 条可以在没有 DSH 的环境运行。宿主测试默认验证 `0.2.2-rc.5`。将 `dsh` 放在 PATH 上，或用 `DSH_BIN` 指向它的 Node 启动文件。验证其他版本时应同时指定版本和启动文件，例如 `DSH_TEST_VERSION=0.3.0-rc.4 DSH_BIN="$(command -v dsh)" npm run smoke:host`。bundle 测试还需要 DSH 使用的包管理器。首次安装兼容依赖时需要 npm 仓库连接或缓存，运行时不依赖这些包。测试只启动本地模拟适配器。宿主脚本创建临时 HOME、DSH_HOME 和独立工作区，仅传入运行必需的环境变量。
 
 | 命令 | 验收范围 |
 | --- | --- |
 | `npm test` | 实验分组与清单、费用与重试、绑定与弃权、文本脱敏、并发导入、统计判定、模板、版本复核、报告重建 |
 | `smoke:host` | 加载真实 DSH headless 组件。测试专用驱动替换默认一次性 runner，创建独占新会话，在 followup 前绑定 runId。核对请求头和记录适配器看到的实际 provider、model、reasoningEffort |
 | `smoke:plans` | 在真实 DSH 中用本地适配器验证四组执行方案。核对根会话、两名执行者和晚到回传，共 13 次模拟调用。只跑一组需求，不能给出节省结论 |
-| `smoke:auto` | 在独立配置跑两档模型、影子对比、撤销授权、重复提交和一次真实工具标记写入。第二个工具任务写入后触发急停，检查后续模型请求数为零 |
+| `smoke:auto` | 在独立配置核对宿主版本不符时零请求，再跑两档模型、影子对比、撤销授权、重复提交和一次真实工具标记写入。第二个工具任务写入后触发急停，检查后续模型请求数为零 |
 | `smoke:transport` | 在独立 DSH 进程加载内置 DeepSeek 适配器。用进程内模拟的 fetch 核对序列化模型、effort、输入输出与缓存计价、独立验收和端点变更拒绝。测试使用保留的 .invalid 地址和无效示例凭据 |
 | `smoke:bundle` | 在临时 headless 配置安装本地 bundle，执行宿主验证，移除插件并核对配置 |
 | `smoke:pack` | 在临时目录安装 npm 压缩包，通过独立 DSH 指令与本地 CLI 复算同一报告 |

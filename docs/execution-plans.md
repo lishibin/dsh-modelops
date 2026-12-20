@@ -48,7 +48,7 @@ node src/cli.mjs plans import "$study" "$files/run.json" --proof "$files/proof.j
 node src/cli.mjs plans report "$study"
 ```
 
-0.3.0 的命令行入口是 `dsh-modelops plans`。已在[独立 DSH 配置](auto.md)加载同一版本时，也可以用 `dsh modelops plans`。从 0.2.0 升级时，原有单模型评测和 Auto 命令仍然可用。新旧实验请使用不同目录。
+0.3 系列的命令行入口是 `dsh-modelops plans`。已在[独立 DSH 配置](auto.md)加载同一版本时，也可以用 `dsh modelops plans`。从 0.2.0 升级时，原有单模型评测和 Auto 命令仍然可用。新旧实验请使用不同目录。
 
 ## 在自己的仓库登记实验
 
@@ -83,7 +83,7 @@ CLI 单个输入文件上限为 64 MiB。大批次可在 `plans template` 后附
 
 ## 绑定一轮 DSH 会话
 
-在 DSH 0.2.2-rc.5 的 Cordis 插件中注入 `modelOps`。调用方在发送第一条用户消息前，对专属的新会话调用以下函数。`manifest` 是读取的完整清单，`allocation` 来自它的 `allocations`，`round` 从 0 开始。示例的 `executeAndJoin` 由宿主集成提供。
+在[已验证的 DSH 版本](validation.md#兼容范围)上，把设计中的 `dshVersion` 设为实际宿主版本，再生成清单。在 Cordis 插件中注入 `modelOps`。调用方在发送第一条用户消息前，对专属的新会话调用以下函数。`manifest` 是读取的完整清单，`allocation` 来自它的 `allocations`，`round` 从 0 开始。示例的 `executeAndJoin` 由宿主集成提供。
 
 ```js
 async function observe(ctx, manifest, allocation, round, agent, executeAndJoin) {

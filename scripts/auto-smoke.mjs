@@ -9,6 +9,7 @@ import { createProfile } from '../src/profile.mjs'
 import { receipt } from '../src/dispatch.mjs'
 import { activate, review, suspend } from '../src/control.mjs'
 import { json, hash } from '../src/util.mjs'
+import { DSH_VERSIONS } from '../src/plan.mjs'
 
 const home = mkdtempSync(join(tmpdir(), 'modelops-auto-'))
 const original = process.cwd()
@@ -52,6 +53,12 @@ try {
     return JSON.parse(child.stdout)
   }
   assert.deepEqual(invoke(['catalog', dir]), catalog())
+  const other = DSH_VERSIONS.find((v) => v !== requiredHost)
+  const mismatch = setup(join(home, 'other-host'), { connection: { dshVersion: other } })
+  const denied = invoke(['preview', mismatch.dir, file])
+  assert.equal(denied.reason, 'HOST_VERSION_MISMATCH')
+  assert(!denied.confirm)
+  assert.equal(calls().length, 0)
   const preview = () => invoke(['preview', dir, file])
   const fixed = review(study, dir, 'fixed-by-task')
   assert.equal(invoke(['shadow', dir, file, fixed.version]).disagreement, true)

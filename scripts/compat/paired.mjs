@@ -17,6 +17,7 @@ assert(
 )
 const dir = resolve('study')
 const design = fixture().manifest.design
+design.dshVersion = process.env.DSH_TEST_VERSION
 design.experimentId = 'paired-smoke'
 design.cases = fixtureTasks.map((task) => ({
   id: task,

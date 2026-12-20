@@ -14,7 +14,7 @@ import {
 import { dirname, join, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { openPlan, batches, assertDirectory } from './store.mjs'
-import { arms, validateDesign } from './plan.mjs'
+import { arms, DSH_VERSION, validateDesign } from './plan.mjs'
 import { analyze } from './analyze.mjs'
 import { check, digest, fingerprint, hash, json, readJson, saveNew } from './util.mjs'
 import {
@@ -185,6 +185,8 @@ function derive(source, access, strategy) {
     schema: 1,
     source,
     evidenceId,
+    // Existing v0.2 / v0.3 policies implicitly pin the original host.
+    ...(design.dshVersion === DSH_VERSION ? {} : { dshVersion: design.dshVersion }),
     ...policy,
     access,
     expiresAt: design.expiresAt,
@@ -291,6 +293,7 @@ export function checkCurrent(policy, access, now = Date.now()) {
   const { design, evidenceId } = evidence(policy.source)
   check(
     evidenceId === policy.evidenceId &&
+      (policy.dshVersion ?? DSH_VERSION) === design.dshVersion &&
       matchesDesign(access, design) &&
       access.workspace === policy.access.workspace,
     'STALE_EVIDENCE',

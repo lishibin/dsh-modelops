@@ -19,6 +19,8 @@ import { parseTask, estimateBudget, routeTask } from '../src/routing.mjs'
 import { demo } from '../src/store.mjs'
 import { acceptanceTemplate, importAcceptance, inspectReceipt, ledger } from '../src/ledger.mjs'
 import { json, hash } from '../src/util.mjs'
+import { DSH_VERSION, DSH_VERSIONS } from '../src/plan.mjs'
+import pkg from '../package.json' with { type: 'json' }
 
 function temp(t) {
   const home = mkdtempSync(join(tmpdir(), 'modelops-runtime-'))
@@ -49,6 +51,29 @@ function adapter() {
     },
   }
 }
+
+test('review pins the host to its evidence and preserves the original policy format', (t) => {
+  assert.equal(pkg.engines.dsh, '>=0.2.2-rc.5 <0.4.0-0')
+  assert(DSH_VERSIONS.includes('0.3.0-rc.4'))
+  for (const dshVersion of DSH_VERSIONS) {
+    const { dir, version } = setup(temp(t), { connection: { dshVersion } })
+    const policy = loadVersion(dir, version)
+    assert.equal(policy.dshVersion, dshVersion === DSH_VERSION ? undefined : dshVersion)
+    let requested
+    const ok = preview(dir, example(), (_, expected) => {
+      requested = expected
+      return catalog()
+    })
+    assert.equal(requested, dshVersion)
+    assert(ok.confirm)
+    const denied = preview(dir, example(), () => {
+      throw new Error('HOST_VERSION_MISMATCH')
+    })
+    assert.equal(denied.reason, 'HOST_VERSION_MISMATCH')
+    assert(!denied.confirm)
+  }
+  assert.throws(() => setup(temp(t), { connection: { dshVersion: '0.3.0' } }), /Unsupported host/)
+})
 
 test('a fixture is preview-only even with a passing verdict and edited report', (t) => {
   const home = temp(t),

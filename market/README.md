@@ -1,8 +1,8 @@
 # DSH ModelOps · 插件索引
 
-[English](#english) · [项目说明](../README.md) · [npm 0.3.0](https://www.npmjs.com/package/dsh-modelops/v/0.3.0) · [离线报告示例包](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0-reports.zip)
+[English](#english) · [项目说明](../README.md) · [npm 0.3.1](https://www.npmjs.com/package/dsh-modelops/v/0.3.1) · [0.3.0 离线报告示例包](https://github.com/lishibin/dsh-modelops/releases/download/v0.3.0/dsh-modelops-0.3.0-reports.zip)
 
-这是由项目维护者发布的非官方单插件索引。ModelOps 0.3.0 的 DSH 宿主版本锁定为 `0.2.2-rc.5`。独立 CLI 需要 Node.js 22.19 或更高版本。
+这是由项目维护者发布的非官方单插件索引。ModelOps 0.3.1 的 DSH 安装范围为 `>=0.2.2-rc.5 <0.4.0-0`。已经在 DSH `0.2.2-rc.5`、`0.3.0-rc.2`、`0.3.0-rc.3` 和 `0.3.0-rc.4` 上验证。实验和 Auto 限用[这四个版本](../docs/validation.md#兼容范围)。独立 CLI 需要 Node.js 22.19 或更高版本。
 
 | 目标 | 入口 | 安装后的变化 |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 
 ## 安装 DSH 插件
 
-以下入口任选一个。要固定使用 0.3.0，请选择项目索引或下方带版本号的命令。
+以下入口任选一个。要固定使用 0.3.1，请选择项目索引或下方带版本号的命令。
 
 已安装 [DSH Plugin Hub](https://dsh-plugin.org/zh/plugins/lishibin/dsh-modelops) 的用户可以直接进入「设置 → 插件市场」，搜索 `ModelOps`。在 [2.4.4 版的搜索结果](hub-zh.png)中，条目名称为 `Dsh Modelops`，作者为 `@lishibin`。点「安装」，核对来源为 [lishibin/dsh-modelops](https://github.com/lishibin/dsh-modelops)，再点「直接安装」。Hub 显示的安装命令未指定版本。需要移除插件时，先停止依赖该服务的集成，再点击同一条目上的「卸载」。
 
@@ -25,18 +25,18 @@
 https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json
 ```
 
-3. 搜索 `dsh-modelops`，点击「安装」。在[确认窗口](confirm.png)（截图为旧版）核对作者 `lishibin`、软件包 `dsh-modelops@0.3.0` 和注册表 `https://registry.npmjs.org/`。插件以你的本机权限运行，确认信任来源后再安装。
+3. 搜索 `dsh-modelops`，点击「安装」。在[确认窗口](confirm.png)（截图为旧版）核对作者 `lishibin`、软件包 `dsh-modelops@0.3.1` 和注册表 `https://registry.npmjs.org/`。插件以你的本机权限运行，确认信任来源后再安装。
 4. 看到「已安装」后，点击[「立即启用」](enable.png)，让当前配置加载 `ctx.modelOps` 服务。普通聊天不会自动切换模型。如果想先看评测报告，可直接运行[离线示例](#用同一份任务复现选模)。
 
 本项目独立维护这个索引。管理索引源的方法见 [DSH 插件索引说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/guide/plugin-market.zh.md)。
 
-也可以直接安装到 Web 配置。**从 0.2.0 升级请显式指定版本**。实测已有配置使用不带版本号的命令可能保留旧版。以下命令可以原地升级，会改变该配置的依赖。
+也可以直接安装到 Web 配置。**从 0.2.0 或 0.3.0 升级请显式指定版本**。实测已有配置使用不带版本号的命令可能保留旧版。以下命令可以原地升级，会改变该配置的依赖。
 
 ```sh
-dsh plugin --profile web add dsh-modelops@0.3.0
+dsh plugin --profile web add dsh-modelops@0.3.1
 ```
 
-执行 `dsh plugin --profile web list --depth=0 --json`，核对 `dsh-modelops` 的版本为 `0.3.0`，再重启目标 Web 服务。
+执行 `dsh plugin --profile web list --depth=0 --json`，核对 `dsh-modelops` 的版本为 `0.3.1`，再重启目标 Web 服务。
 
 插件沿用宿主进程权限，仅为[显式绑定的会话](../docs/validation.md#给集成开发者)汇总观测数据。它不会上传会话、替换聊天模型或新增界面。要卸载，先停止依赖该服务的集成，执行 `dsh plugin --profile web remove dsh-modelops`。索引可在「管理索引源」单独移除。移除索引会保留已安装的插件。
 
@@ -45,7 +45,7 @@ dsh plugin --profile web add dsh-modelops@0.3.0
 在空目录执行下面的命令。安装后可离线运行，无需 DSH 或模型密钥。
 
 ```sh
-npm install --ignore-scripts dsh-modelops@0.3.0 --registry=https://registry.npmjs.org/
+npm install --ignore-scripts dsh-modelops@0.3.1 --registry=https://registry.npmjs.org/
 CLI=./node_modules/.bin/dsh-modelops
 TASK=node_modules/dsh-modelops/examples/task.json
 "$CLI" plans demo plans-study
@@ -86,15 +86,15 @@ DSH_HOME="$PWD/.modelops/demo-home" dsh modelops simulate study node_modules/dsh
 
 ## English
 
-This unofficial index lists one bundle, `dsh-modelops@0.3.0`, for **DSH 0.2.2-rc.5**. Choose one installation method.
+This unofficial index lists one bundle, `dsh-modelops@0.3.1`. Its DSH install range is `>=0.2.2-rc.5 <0.4.0-0`. We tested `0.2.2-rc.5`, `0.3.0-rc.2`, `0.3.0-rc.3` and `0.3.0-rc.4`. Studies and Auto require one of those four versions. Choose one installation method.
 
-If you already use [DSH Plugin Hub](https://dsh-plugin.org/plugins/lishibin/dsh-modelops), open **Settings → Plugin Hub** and search for `ModelOps`. The [result in Hub 2.4.4](hub-en.png) is called `Dsh Modelops` and lists `@lishibin` as the author. Select **Install** and verify the source repository is [lishibin/dsh-modelops](https://github.com/lishibin/dsh-modelops) before confirming. Hub uses an unpinned npm command. For exactly 0.3.0, use the project index or the versioned command below. To remove the plugin, stop dependent integrations and select **Uninstall** on the same card.
+If you already use [DSH Plugin Hub](https://dsh-plugin.org/plugins/lishibin/dsh-modelops), open **Settings → Plugin Hub** and search for `ModelOps`. The [result in Hub 2.4.4](hub-en.png) is called `Dsh Modelops` and lists `@lishibin` as the author. Select **Install** and verify the source repository is [lishibin/dsh-modelops](https://github.com/lishibin/dsh-modelops) before confirming. Hub uses an unpinned npm command. For exactly 0.3.1, use the project index or the versioned command below. To remove the plugin, stop dependent integrations and select **Uninstall** on the same card.
 
 To use the project index, enable the experimental custom plugin index in the target profile, open **Discover**, and add the [raw index URL](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json).
 
 Search for `dsh-modelops` and select **Install**. Check [the author, pinned version and npm registry](confirm.png) before confirming. The screenshot uses an earlier version. Plugins run with your local permissions. When the download finishes, [enable the bundle](enable.png) to load the service into the current profile.
 
-For an in-place upgrade from 0.2.0, use `dsh plugin --profile web add dsh-modelops@0.3.0`. An unversioned install can keep the old version. Check for 0.3.0 in `dsh plugin --profile web list --depth=0 --json`, then restart the Web service.
+For an in-place upgrade from 0.2.0 or 0.3.0, use `dsh plugin --profile web add dsh-modelops@0.3.1`. An unversioned install can keep the old version. Check for 0.3.1 in `dsh plugin --profile web list --depth=0 --json`, then restart the Web service.
 
 The bundle provides a passive Cordis service, `ctx.modelOps`, to integrations that explicitly bind a fresh session. It leaves ordinary chats alone and adds no Web panel. To uninstall, stop dependent integrations and run `dsh plugin --profile web remove dsh-modelops`. Remove the index separately in the source manager.
 

@@ -8,6 +8,7 @@ import { KEY, arms } from '../src/plan.mjs'
 import { hash, fingerprint, json, readJson } from '../src/util.mjs'
 import { initializeAccess, review, activate } from '../src/control.mjs'
 import { build } from './testdata.mjs'
+import { requiredHost } from './host-env.mjs'
 
 export const endpoint = hash('modelops-isolated-test-endpoint')
 export const example = (runId = 'r-001') => ({
@@ -46,11 +47,12 @@ export function editAccess(dir, update) {
 export function studyAt(study, scenario, connection) {
   const data = build(scenario)
   const d = data.m.design
+  d.dshVersion = connection?.dshVersion ?? requiredHost
   d.kind = 'repository'
   d.experimentId = 'isolated-test-' + scenario
   for (const arm of arms) {
     d.routes[arm].provider = connection?.provider ?? 'local-modelops-test'
-    d.routes[arm].model = connection?.models[arm] ?? arm
+    d.routes[arm].model = connection?.models?.[arm] ?? arm
     d.routes[arm].endpointSha256 = connection?.endpointSha256 ?? endpoint
   }
   const manifest = initialize(study, d)

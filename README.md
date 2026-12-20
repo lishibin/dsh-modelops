@@ -22,7 +22,7 @@
 
 ## 安装 DSH 插件
 
-只想先看报告？直接跳到[离线体验](#离线体验)。需要接入会话用量时，可在 DSH `0.2.2-rc.5` 的 Web 配置中首次安装 npm 稳定版。以下命令会修改目标配置。已装 0.2.0 的用户请看[升级步骤](#从-020-升级)。
+只想先看报告？直接跳到[离线体验](#离线体验)。首次安装 Web 插件可使用以下命令，会修改目标配置。已装 0.2.0 或 0.3.0 的用户请看[升级步骤](#升级已有插件)。
 
 ```sh
 dsh plugin --profile web add dsh-modelops
@@ -35,12 +35,14 @@ dsh plugin --profile web add dsh-modelops
 
 插件提供 Cordis 服务 `ctx.modelOps`，只采集集成方显式绑定的新会话用量。普通聊天保持原样，Web 端没有新增面板。评测报告与 Auto 需要独立 CLI。详见[安装和移除](https://github.com/lishibin/dsh-modelops/tree/main/market)及[服务接入示例](docs/validation.md)。
 
-## 从 0.2.0 升级
+0.3.1 的 `engines.dsh` 为 `>=0.2.2-rc.5 <0.4.0-0`，解决了 DSH 0.3.0-rc.4 拒绝安装旧包的问题。我们用 Node.js 24.22.3 在 DSH `0.2.2-rc.5`、`0.3.0-rc.2`、`0.3.0-rc.3` 和 `0.3.0-rc.4` 上验证了安装和运行。实验和 Auto 仅接受这四个具体版本，详见[验证说明](docs/validation.md)。
 
-已有配置可能保留旧版本。显式指定版本后，检查输出中的 `dsh-modelops` 为 `0.3.0`，再重启目标 Web 服务。无需先卸载。
+## 升级已有插件
+
+已有配置可能保留旧版本。显式指定版本后，检查输出中的 `dsh-modelops` 为 `0.3.1`，再重启目标 Web 服务。无需先卸载。
 
 ```sh
-dsh plugin --profile web add dsh-modelops@0.3.0
+dsh plugin --profile web add dsh-modelops@0.3.1
 dsh plugin --profile web list --depth=0 --json
 ```
 
@@ -49,12 +51,12 @@ dsh plugin --profile web list --depth=0 --json
 以下命令全局安装独立 CLI 并生成模拟报告，需要 Node.js 22.19 或更高版本。无需 DSH、API 密钥或真实模型。也可以在[空目录内体验](https://github.com/lishibin/dsh-modelops/tree/main/market#用同一份任务复现选模)，避免全局安装。
 
 ```sh
-npm install --global dsh-modelops@0.3.0 --registry=https://registry.npmjs.org/
+npm install --global dsh-modelops@0.3.1 --registry=https://registry.npmjs.org/
 dsh-modelops plans demo artifacts/plans
 dsh-modelops demo artifacts/demo
 ```
 
-也可从 [GitHub Release](https://github.com/lishibin/dsh-modelops/releases/tag/v0.3.0) 下载压缩包，运行 `npm install --global ./dsh-modelops-0.3.0.tgz`。下面的源码命令在仓库根目录执行。已安装的用户可以把 `node src/cli.mjs` 换成 `dsh-modelops`。
+也可从 [GitHub Release](https://github.com/lishibin/dsh-modelops/releases/tag/v0.3.1) 下载压缩包，运行 `npm install --global ./dsh-modelops-0.3.1.tgz`。下面的源码命令在仓库根目录执行。已安装的用户可以把 `node src/cli.mjs` 换成 `dsh-modelops`。
 
 两条演示命令各返回一个 `html` 路径。第一份报告比较单模型和协作，第二份报告比较单模型和分流。下图来自第二份模拟报告。两种分流方案都通过了 72 个留出任务，固定分流每成功任务花费 0.070 美元，动态方案为 0.055 美元。换一组输入，[轻档单模型就能达到同样的效果](https://github.com/lishibin/dsh-modelops/blob/main/market/retain.png)。这里的模型结果和计费都是模拟值，无法据此推算真实节省金额。
 
@@ -91,7 +93,7 @@ npm run demo:auto
 
 ## 作为 DSH 插件运行
 
-宿主验证版本为 `@deepseek-ai/dsh@0.2.2-rc.5`。下列命令会在指定的新目录里创建一个独立配置，引用当前安装目录的插件文件。每条命令的 `DSH_HOME` 仅对本次进程生效。
+先用 `dsh --version` 核对宿主版本。创建实验前请将设计的 `dshVersion` 设成这个版本。下列命令会在指定的新目录里创建一个独立配置，引用当前安装目录的插件文件。每条命令的 `DSH_HOME` 仅对本次进程生效。
 
 ```sh
 node src/cli.mjs profile .modelops/home

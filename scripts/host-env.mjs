@@ -3,10 +3,12 @@ import { realpathSync, existsSync } from 'node:fs'
 import { delimiter, join, resolve } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import { strict as assert } from 'node:assert'
+import { DSH_VERSION, DSH_VERSIONS } from '../src/plan.mjs'
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
 export const url = (path) => pathToFileURL(resolve(root, path)).href
-export const requiredHost = '0.2.2-rc.5'
+export const requiredHost = process.env.DSH_TEST_VERSION ?? DSH_VERSION
+assert(DSH_VERSIONS.includes(requiredHost), 'Unsupported test host')
 
 export function isolated(home) {
   const launcher =
@@ -22,6 +24,7 @@ export function isolated(home) {
     DSH_TELEMETRY_MODE: 'DISABLED',
     NO_COLOR: '1',
     DSH_TEST_BIN: realpathSync(launcher),
+    DSH_TEST_VERSION: requiredHost,
     TMPDIR: home,
     LANG: 'en_US.UTF-8',
     NPM_CONFIG_USERCONFIG: join(home, 'empty.npmrc'),

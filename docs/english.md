@@ -10,7 +10,7 @@ A local model selection plugin for [DeepSeek Harness](https://github.com/deepsee
 
 In a [16-task study using real model calls](field-study.md), Flash alone and Pro with two Flash workers each solved all six splittable holdout tasks. With full rechecking, the team cost 19.1 times as much per accepted task at published API rates. These short JavaScript exercises do not establish a general ranking. The report archive includes the questions and per-call counts.
 
-With the 0.3.0 CLI installed, run `dsh-modelops plans demo artifacts/plans` and open the printed HTML path. This demo uses synthetic data and requires no credentials.
+With the 0.3.1 CLI installed, run `dsh-modelops plans demo artifacts/plans` and open the printed HTML path. This demo uses synthetic data and requires no credentials.
 
 Compare a strong solo model (A), a light solo model (B), a strong coordinator with two strong workers (C), and the same coordinator with two light workers (D). C versus A isolates the effect of splitting work. D versus C isolates the change in worker route. Only preregistered, independently verifiable read-only work is eligible for C and D. The full held-out comparison also includes tasks that cannot be split, with single-model fallback.
 
@@ -32,7 +32,7 @@ See the [sample design](../examples/execution-plan.json) and [protocol and evide
 
 ## Install the DSH plugin
 
-For an offline report, skip to the [CLI demo](#quick-start). For a first install on DSH `0.2.2-rc.5`, run this command in your target Web profile. It follows the npm latest tag. If you already have 0.2.0, follow the [upgrade steps](#upgrade-from-020).
+For an offline report, skip to the [CLI demo](#quick-start). Run this command for a first install in the target Web profile. It follows the npm latest tag. If you already have 0.2.0 or 0.3.0, follow the [upgrade steps](#upgrade-an-existing-installation).
 
 ```sh
 dsh plugin --profile web add dsh-modelops
@@ -41,16 +41,18 @@ dsh plugin --profile web add dsh-modelops
 You can also install the bundle through either of these interfaces.
 
 - With [DSH Plugin Hub](https://dsh-plugin.org/plugins/lishibin/dsh-modelops) installed, open **Settings → Plugin Hub**, search for `ModelOps`, check that [the result](https://github.com/lishibin/dsh-modelops/blob/main/market/hub-en.png) lists `@lishibin`, then select **Install**.
-- In **Plugins → Discover**, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json), install `dsh-modelops@0.3.0`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png).
+- In **Plugins → Discover**, add the [custom index](https://raw.githubusercontent.com/lishibin/dsh-modelops/main/market/index.json), install `dsh-modelops@0.3.1`, then [enable the bundle](https://github.com/lishibin/dsh-modelops/blob/main/market/enable.png).
 
 The integration owner must bind a fresh session to the Cordis service `ctx.modelOps`. Ordinary chats remain unchanged. There is no new Web panel. Use the standalone CLI and a separate profile for opt-in routing.
 
-## Upgrade from 0.2.0
+Version 0.3.1 declares `engines.dsh` as `>=0.2.2-rc.5 <0.4.0-0`. This fixes installation on DSH 0.3.0-rc.4. We tested DSH `0.2.2-rc.5`, `0.3.0-rc.2`, `0.3.0-rc.3` and `0.3.0-rc.4` with Node.js 24.22.3. Study designs and Auto accept only those four exact host versions.
 
-An existing Web profile can retain the old version. Specify the version explicitly, check that the list shows `dsh-modelops` at `0.3.0`, then restart the target Web service. You can upgrade in place.
+## Upgrade an existing installation
+
+An existing Web profile can retain the old version. Specify the version explicitly, check that the list shows `dsh-modelops` at `0.3.1`, then restart the target Web service. You can upgrade in place.
 
 ```sh
-dsh plugin --profile web add dsh-modelops@0.3.0
+dsh plugin --profile web add dsh-modelops@0.3.1
 dsh plugin --profile web list --depth=0 --json
 ```
 
@@ -59,7 +61,7 @@ dsh plugin --profile web list --depth=0 --json
 This installs the standalone CLI globally and runs a simulated demo on Node.js 22.19+. No API key or DSH installation is required.
 
 ```sh
-npm install --global dsh-modelops@0.3.0 --registry=https://registry.npmjs.org/
+npm install --global dsh-modelops@0.3.1 --registry=https://registry.npmjs.org/
 dsh-modelops demo artifacts/demo
 ```
 
@@ -80,7 +82,7 @@ Open the returned HTML path locally. The sample uses the included invoice projec
 
 ## Use the DSH CLI
 
-The tested host is `@deepseek-ai/dsh@0.2.2-rc.5`. This optional profile uses a new home, leaving installed profiles alone. Keep the package at its original location.
+Set `dshVersion` in your study design to the output of `dsh --version` before planning. Repeat the study and review the policy when changing hosts. Auto declines a version mismatch before sending a model request. This optional profile uses a new home, leaving installed profiles alone. Keep the package at its original location.
 
 ```sh
 node src/cli.mjs profile .modelops/home

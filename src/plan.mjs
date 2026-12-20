@@ -5,6 +5,9 @@ import { priceFields, validPrices } from './usage.mjs'
 export const arms = ['light', 'strong']
 export const EVAL_VERSION = '0.5.40'
 export const DSH_VERSION = '0.2.2-rc.5'
+// Installation uses engines.dsh. A study and an Auto policy require an
+// exact runtime whose session and usage records have been tested.
+export const DSH_VERSIONS = Object.freeze([DSH_VERSION, '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4'])
 export const KEY = (caseId, trial, arm) => [caseId, trial, arm].join(':')
 export const isFraction = (n) => Number.isFinite(n) && n >= 0 && n <= 1
 
@@ -33,7 +36,7 @@ export function validateDesign(d) {
   )
   check(d.version === 1 && d.featureVersion === 'files-lines-v1', 'Unsupported design or features')
   check(
-    d.dshVersion === DSH_VERSION && d.evalVersion === EVAL_VERSION,
+    DSH_VERSIONS.includes(d.dshVersion) && d.evalVersion === EVAL_VERSION,
     'Unsupported host or eval version',
   )
   check(['repository', 'fixture'].includes(d.kind), 'Invalid evidence kind')
